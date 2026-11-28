@@ -1,12 +1,17 @@
-1. 本仓库是个人所用的 Harness 工具合集远程同步仓库
-2. AGENTS.md 是本仓库的描述
-3. global/AGENTS.md 是全体 Agent 共用的全局 AGENTS.md, 可同步至各工具全局规则目录(如 ~/.codex/AGENTS.md、~/.gemini/config/GEMINI.md 等)
-4. codex/config.toml 是 Codex 使用的全局配置文件, 主要包含配置: 关闭子代理, 开启记忆(但关闭工具记忆), 开启 goal 模式, desktop 配置
-   - 运行 `uv run scripts/sync_codex_config.py` 增量同步到 `~/.codex/config.toml`, 可传入目标路径; 缺失项添加, 冲突值以仓库为准, 表递归合并, 数组整体更新, 保留目标独有项。
-5. `upstream/` 通过 Git submodule 管理 Superpowers 和 Supervisor，作为上游技能来源，不直接修改其中的源码。
-6. `skills/` 保存个人技能，完整技能清单见 [skills/list.md](skills/list.md)。
-7. `skills/git-commit/` 保存个人 git-commit 技能，全局安装目录为 `~/.codex/skills/git-commit/`。
-8. `skills/codex-worker/` 保存个人 codex-worker 技能，指导主 Agent 通过 Codex CLI 执行子任务，全局安装目录为 `~/.gemini/config/skills/codex-worker/`。
-9. 技能的 `short_description` 使用中文，`description`、`default_prompt` 和正文使用英文。
-10. Markdown 文档保持简洁, 使用逐项编号、条目下附简短备注的风格, 不增加分类小标题或表格; 不主动扩写为长篇教程或重复已有说明。
-11. 修改功能、目录或文件名时, 同步维护相关 Markdown 内容与链接, 确保与实际状态一致; 保留原有文档定位和命名, 除非用户明确要求调整
+1. 本仓库是个人所用的 Harness 工具合集、架构方案与跨平台环境复现同步仓库。
+2. AGENTS.md 是本仓库的索引与维护规范。
+3. `docs/` 保存顶层架构设计与新机复现文档。
+   - [docs/architecture.md](docs/architecture.md) 定义分层架构图、主/执双模型分工（Gemini 规划编排、GPT 代码执行）、Magpie 通用能力控制面边界与独立上下文压缩层（RTK、Billion Context）。
+   - [docs/deployment.md](docs/deployment.md) 提供 Windows / macOS / Linux 新机安装 AI 软件后的完整复现步骤与验收清单。
+4. [rules/AGENTS.md](rules/AGENTS.md) 是全体 Agent 共用的全局规则，经 Magpie 同步至各工具全局规则目录（如 `~/.gemini/config/GEMINI.md`、`~/.codex/AGENTS.md`）。
+5. `configs/` 保存控制面声明清单与宿主配置模板，不含密钥或本机私密状态。
+   - [configs/magpie/manifest.toml](configs/magpie/manifest.toml) 声明 Magpie Library 管理的通用 Agent 能力（Rules、本地与 GitHub 外部 Skills、MCP 与 Hooks）及其角色目标绑定与行为基线（不包含 RTK 与 Billion Context）；运行 `uv run scripts/sync_magpie.py` 将规则与通用行为基线推送至 Magpie（支持 `--dry-run`）。
+   - [configs/codex/config.toml](configs/codex/config.toml) 是 Codex CLI / Desktop 的全局配置，主要包含关闭嵌套子代理、关闭记忆、开启 goal 模式与 desktop 配置；运行 `uv run scripts/sync_codex_config.py` 增量同步到 `~/.codex/config.toml`（支持 `--dry-run` 与自定义目标路径，缺失项添加，冲突值以仓库为准，表递归合并，数组整体更新，保留目标独有项）。
+   - [configs/rtk/config.toml](configs/rtk/config.toml) 是 RTK 的跨平台过滤与失败保留配置（独立管理，不经 Magpie）；运行 `uv run scripts/sync_rtk_config.py` 增量同步到各平台默认配置路径。
+6. `scripts/` 保存跨平台同步与只读验收脚本（通过 `uv run` 执行），其中 `uv run scripts/check_env.py` 用于检查仓库完整性、CLI 可用性与本机配置漂移（`--strict` 模式要求全部就绪）。
+7. `skills/` 保存个人自研技能与外部技能链接清单，完整清单见 [skills/list.md](skills/list.md)；外部技能不使用 Git submodule，直接由 Magpie 通过 GitHub 链接导入并监控更新。
+   - [skills/codex-worker/](skills/codex-worker/) 保存主 Agent 编排 Codex CLI 执行子任务的技能，经 Magpie 定向分发至 `antigravity` / `agy`（禁止在 Codex 侧启用）。
+   - [skills/git-commit/](skills/git-commit/) 保存按需创建原子提交的技能，经 Magpie 定向分发至 `codex`。
+8. 技能的 `short_description` 使用中文，`description`、`default_prompt` 和正文使用英文。
+9. `AGENTS.md` 与 `skills/list.md` 保持逐项编号、条目下附简短备注的紧凑风格，不增加分类小标题或表格；`docs/` 下的架构与部署文档可使用标题、Mermaid 图表与代码块，保持精炼、不重复已有说明。
+10. 修改功能、目录或文件名时，同步维护相关 Markdown 内容与链接，确保与实际状态一致；保留原有文档定位和命名，除非用户明确要求调整。
