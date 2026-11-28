@@ -1,0 +1,17 @@
+# Portable RTK (Rust Token Killer) configuration synced across Windows, macOS, and Linux.
+# Keep database and storage paths on RTK's native per-OS defaults.
+
+[hooks]
+exclude_commands = [
+    "curl",
+    "playwright",
+    "vim",
+    "nano",
+]
+
+[retriever]
+mode = "sqlite"
+tee_on_success = false
+
+[telemetry]
+enabled = false
