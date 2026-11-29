@@ -51,7 +51,7 @@ flowchart TD
     User --> CDX_APP
 
     AGY_APP --> AGY_RT
-    T3 -- "bin/bili-agy" --> BC
+    T3 -- "bin/t3/agy" --> BC
     T3 -- "bin/bili-codex" --> BC
     CDX_APP --> CDX_RT
 
@@ -85,7 +85,7 @@ flowchart TD
 
 - **Antigravity App**：Gemini 主 Agent 的原生桌面端，默认直连运行，承接深度讨论、方案规划与文档工作流。
 - **Codex Desktop**：GPT 执行 Agent 的原生桌面端，默认直连运行并启用原生 `features.context_management = true`，承接原子代码执行与 diff 审查。
-- **T3 Code**：统一多 Agent 控制面板，通过仓库提供的跨平台包装脚本（[bin/](../bin/) 下的 `bili-agy` 与 `bili-codex`）分别挂载 `agy` 与 `codex`，在多线程 worktree 视图中同时获得 Billion Context 会话级压缩。
+- **T3 Code**：统一多 Agent 控制面板，通过 `scripts/sync_t3_config.py` 按本仓库实际克隆位置自动将 Codex 与 Antigravity 的 `binaryPath` 分别指向 `bin/bili-codex` 与 `bin/t3/agy`（不依赖系统 `PATH`，且 `bin/t3/agy` 满足 T3 Code 的 `isAntigravityCli` 文件名校验），在多线程 worktree 视图中同时获得 Billion Context 会话级压缩。
 
 ### L2 · 编排与运行时层（主/执分离）
 

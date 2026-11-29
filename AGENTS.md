@@ -8,8 +8,8 @@
    - [configs/magpie/manifest.toml](configs/magpie/manifest.toml) 声明 Magpie Library 管理的通用 Agent 能力（Rules、本地与 GitHub 外部 Skills、MCP 与 Hooks）及其角色目标绑定与行为基线（不包含 RTK 与 Billion Context）；运行 `uv run scripts/sync_magpie.py` 将规则与通用行为基线推送至 Magpie（支持 `--dry-run`）。
    - [configs/codex/config.toml](configs/codex/config.toml) 是 Codex CLI / Desktop 的全局配置，主要包含关闭嵌套子代理、关闭记忆、开启 goal 模式与 desktop 配置；运行 `uv run scripts/sync_codex_config.py` 增量同步到 `~/.codex/config.toml`（支持 `--dry-run` 与自定义目标路径，缺失项添加，冲突值以仓库为准，表递归合并，数组整体更新，保留目标独有项）。
    - [configs/rtk/config.toml](configs/rtk/config.toml) 是 RTK 的跨平台过滤与失败保留配置（独立管理，不经 Magpie）；运行 `uv run scripts/sync_rtk_config.py` 增量同步到各平台默认配置路径。
-6. `bin/` 保存供 T3 Code 与终端 CLI 调用的跨平台 Billion Context 启动包装脚本（`bili-codex` / `bili-agy` 及其 Windows `.cmd` 版本），支持通过 `BILI_UPSTREAM_PROXY` 可选串联上游代理。
-7. `scripts/` 保存跨平台同步与只读验收脚本（通过 `uv run` 执行），其中 `uv run scripts/check_env.py` 用于检查仓库完整性、CLI 可用性与本机配置/RTK Hook 状态（`--strict` 模式要求全部就绪）。
+6. `bin/` 保存供终端 CLI 与 T3 Code 调用的跨平台 Billion Context 启动包装脚本（无需修改用户 `PATH`）：T3 Code 的 Codex 与 Antigravity Provider 由 `scripts/sync_t3_config.py` 按本仓库实际克隆位置自动写入 `bin/bili-codex` 与 `bin/t3/agy` 显式路径（`bin/t3/agy` 满足 `agy` basename 校验，且禁止将 `bin/t3/` 加入 `PATH` 以免递归）；终端 CLI 按需直接按路径运行 `bin/bili-codex` / `bin/bili-agy`；均支持通过 `BILI_UPSTREAM_PROXY` 可选串联上游代理。
+7. `scripts/` 保存跨平台同步与只读验收脚本（通过 `uv run` 执行），包含 `sync_magpie.py`、`sync_codex_config.py`、`sync_rtk_config.py`、`sync_t3_config.py` 与 `check_env.py`（`--strict` 模式要求全部就绪）。
 8. `skills/` 保存个人自研技能与外部技能链接清单，完整清单见 [skills/list.md](skills/list.md)；外部技能不使用 Git submodule，直接由 Magpie 通过 GitHub 链接导入并监控更新。
    - [skills/codex-worker/](skills/codex-worker/) 保存主 Agent 编排 Codex/GPT 执行子任务的技能（优先调用宿主原生跨模型委派工具，如 T3 Code 的 `delegate_work` / `delegate_task`，无原生工具时回退 Codex CLI `codex exec`），经 Magpie 定向分发至 `antigravity` / `agy`（禁止在 Codex 侧启用）。
    - [skills/git-commit/](skills/git-commit/) 保存按需创建原子提交的技能，经 Magpie 定向分发至 `codex`。

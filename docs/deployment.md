@@ -27,7 +27,7 @@ cd harness-sync
 在 macOS / Linux 上如脚本缺少执行权限，赋予 `bin/` 包装脚本可执行位：
 
 ```bash
-chmod +x bin/bili-codex bin/bili-agy
+chmod +x bin/bili-codex bin/bili-agy bin/t3/agy
 ```
 
 ## 2. 配置 Magpie（通用 Agent 能力同步）
@@ -117,40 +117,43 @@ uv run scripts/sync_codex_config.py
 
 ### 4.2 Billion Context（T3 Code + CLI 会话级接入，桌面端直连）
 
-本仓库在 [bin/](../bin/) 提供跨平台薄包装脚本，每次启动自动拉起会话级独立代理并在退出时回收（日志仅走 `stderr`，`stdout` 保持纯净以兼容 JSON-RPC / ACP 通信）：
+本仓库在 [bin/](../bin/) 提供跨平台薄包装脚本（**无需修改用户 `PATH`**），每次启动自动拉起会话级独立代理并在退出时回收（日志仅走 `stderr`，`stdout` 保持纯净以兼容 JSON-RPC / ACP 通信）：
 
-- **Windows**：`bin/bili-codex.cmd`、`bin/bili-agy.cmd`
-- **macOS / Linux**：`bin/bili-codex`、`bin/bili-agy`
+- **终端 CLI 与 T3 Code Codex 入口**：
+  - Windows：`bin/bili-codex.cmd`、`bin/bili-agy.cmd`
+  - macOS / Linux：`bin/bili-codex`、`bin/bili-agy`
+- **T3 Code 专用 Antigravity 入口**（**切勿**将 `<repo>/bin/t3` 加入 `PATH`，避免遮蔽真实的 `agy` 引发递归）：
+  - `bin/t3/agy.cmd`（Windows）与 `bin/t3/agy`（macOS / Linux）：T3 Code 内置 `isAntigravityCli` 校验要求可执行文件 basename 必须为 `agy` / `antigravity`。
 
 具体分工与用法：
 
 1. **终端 CLI 直接使用**：
-   - Codex CLI：运行 `bin/bili-codex`（自动附加 `-c features.context_management=false`，与 Codex Desktop 的原生配置互不干扰）。
-   - Antigravity CLI：运行 `bin/bili-agy`（自动通过 `CLOUD_CODE_URL` 重写接入，无需 MITM 证书）。
-   - 如需更短命令，可将本仓库 `bin/` 目录加入 `PATH`。
+   - 无需改动 `PATH`，直接按路径运行 `<repo>/bin/bili-codex`（自动附加 `-c features.context_management=false`，与 Codex Desktop 的原生配置互不干扰）或 `<repo>/bin/bili-agy`（自动通过 `CLOUD_CODE_URL` 重写接入，无需 MITM 证书）。
 2. **原生桌面端保持直连**：
    - **Codex Desktop**：直接启动，使用 [configs/codex/config.toml](../configs/codex/config.toml) 中的原生 `features.context_management = true`。
    - **Antigravity App**：直接启动，无需维护后台 `bili start` 守护进程。
 3. **TUN 代理与上游代理串联说明**：
    - **开启 TUN 代理时**：通常无需设置任何额外代理参数，只需确认本地环回地址（`127.0.0.1`、`localhost`、`::1`）排除在 TUN 之外且保留 `NO_PROXY=127.0.0.1,localhost,::1`。
-   - **非 TUN 或遇到 TUN `fake-ip` 转发异常时**：设置环境变量 `BILI_UPSTREAM_PROXY=http://127.0.0.1:<代理端口>`，`bin/bili-codex` 与 `bin/bili-agy` 会自动为 `bili` 注入 `-F` 显式上游转发（也可写入 `~/.config/billion-context/billion-context.json`）。
+   - **非 TUN 或遇到 TUN `fake-ip` 转发异常时**：设置环境变量 `BILI_UPSTREAM_PROXY=http://127.0.0.1:<代理端口>`，包装脚本会自动为 `bili` 注入 `-F` 显式上游转发（也可写入 `~/.config/billion-context/billion-context.json`）。
 
 > **可选进阶（仅在确需桌面端强接 Billion Context 时）**：需先将 `bili start`（默认端口 `8787`）配置为后台常驻服务；Codex Desktop 需在 `~/.codex/.env` 配置 `HTTP_PROXY` / `HTTPS_PROXY=http://127.0.0.1:8787`、`NO_PROXY=localhost,127.0.0.1,::1` 及 `SSL_CERT_FILE` / `CODEX_CA_CERTIFICATE`（指向 `bili` MITM CA `.pem`），同时关闭 `~/.codex/config.toml` 的 `features.context_management`；Antigravity App 需带 `CLOUD_CODE_URL=http://127.0.0.1:8787/bili/https://daily-cloudcode-pa.googleapis.com` 启动并实测兼容性。停掉常驻 `bili start` 会导致已绑定桌面端断连，默认不推荐启用。
 
-## 5. 配置 T3 Code 双 Provider 入口
+## 5. 配置 T3 Code 双 Provider 与默认模型
 
-打开 T3 Code，进入 **Settings → Providers**，将两个 Provider 的 **Binary path** 指向本仓库 `bin/` 中的绝对路径：
+运行跨平台增量同步脚本将配置写入 `~/.t3/userdata/settings.json`（保留本机已有收藏、隐藏模型与界面设置，且 T3 Code 本身不依赖 `<repo>/bin` 是否在 `PATH` 中）：
 
-1. **Antigravity Provider**：
-   - Windows：`<repo>\bin\bili-agy.cmd`
-   - macOS / Linux：`<repo>/bin/bili-agy`
-   - 使用 Gemini 订阅完成认证。
-2. **Codex Provider**：
-   - Windows：`<repo>\bin\bili-codex.cmd`
-   - macOS / Linux：`<repo>/bin/bili-codex`
-   - 自动复用 `~/.codex/config.toml`、Magpie 分发的通用资产与全局 RTK Hook。
+```bash
+uv run scripts/sync_t3_config.py --dry-run
+uv run scripts/sync_t3_config.py
+```
 
-（若某台机器暂不需要 Billion Context，可将 Binary path 留空或指向原生 `agy` / `codex`。）
+脚本按本仓库当前克隆位置（`REPO_ROOT`）动态生成路径——位于 `$HOME` 下时写入 `~/<相对路径>/bin/...`，位于 `$HOME` 之外（如其他盘符或 `/opt`）时写入系统原生绝对路径，均不带 `.cmd`（T3 Code 原生支持 `~/` 展开与 Windows `PATHEXT` 解析）：
+
+1. **Codex Provider**：`config.setupMode = "existing"`（避免被 T3 托管运行时覆盖）且 `config.binaryPath = "<repo>/bin/bili-codex"`。
+2. **Antigravity Provider**：`config.binaryPath = "<repo>/bin/t3/agy"`（切勿将 `<repo>/bin/t3` 加入 `PATH`）。
+3. **默认模型**：将 `defaultModelSelection` 设为 `antigravity`（`gemini-4-neon`）。
+
+配置完成后重启 T3 Code 生效。（若某台机器暂不需要 Billion Context，可在 T3 Code 的 **Settings → Providers** 中将 Binary path 清空以恢复默认直连。）
 
 ## 6. 环境验收清单
 

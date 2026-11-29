@@ -82,9 +82,12 @@ def plan_sync(source, target_path, *, allow_missing=False):
 
 
 def write_config(path, config):
+    write_atomic(path, tomlkit.dumps(config).encode("utf-8"))
+
+
+def write_atomic(path, content):
     """Replace the target atomically, retaining its mode and following symlinks."""
     path = path.resolve()
-    content = tomlkit.dumps(config).encode("utf-8")
     try:
         mode = stat.S_IMODE(path.stat().st_mode)
     except FileNotFoundError:
