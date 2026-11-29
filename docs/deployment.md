@@ -1,6 +1,6 @@
 # 新机跨平台部署与复现指南
 
-本指南覆盖 **Windows / macOS / Linux**，目标是在安装完基础 AI 软件后，通过 **Magpie（通用 Agent 能力中枢）+ `harness-sync`（源码、宿主配置与独立压缩配置）**快速复现一致的使用环境。架构原理见 [架构设计方案](architecture.md)。
+本指南覆盖 **Windows / macOS / Linux**，目标是在安装完基础 AI 软件后，通过 **Magpie（通用 Agent 能力中枢）+ `harness-sync`（源码、宿主配置、压缩包装脚本）**复现一致的使用环境。架构原理与分流策略见 [架构设计方案](architecture.md)。
 
 ## 0. 前置软件清单
 
@@ -13,15 +13,21 @@
 | 执行 Agent（GPT） | Codex Desktop、Codex CLI（`codex`） | 编码执行、`codex exec` 子任务、T3 Code 接入 | `codex --version` 并完成 GPT 订阅登录 |
 | 统一控制面板 | T3 Code（`t3code`） | 统一管理 `agy` 与 `codex` 会话及 worktree | 客户端可正常启动 |
 | 通用能力控制面 | Magpie（`yetone/magpie`） | 统一分发 Rules、Skills、MCP、Hooks/Plugins | `magpie --version` 或桌面端可打开 |
-| 独立压缩插件 | RTK（`rtk`）、Billion Context（`bili`） | 独立安装与接入的上下双边界上下文压缩 | `rtk --version`、`bili --version` |
+| 独立压缩插件 | RTK（`rtk`）、Billion Context（`bili`） | 全局终端输出去噪与 T3 Code / CLI 长会话折叠 | `rtk --version`、`bili --version` |
 
 ## 1. 拉取本仓库
 
-本仓库不再使用 Git submodule（外部技能由 Magpie 直接通过 GitHub 链接导入并监控更新），普通克隆即可：
+本仓库不使用 Git submodule（外部技能由 Magpie 直接通过 GitHub 链接导入并监控更新），普通克隆即可：
 
 ```bash
 git clone <your-harness-sync-repo-url> harness-sync
 cd harness-sync
+```
+
+在 macOS / Linux 上如脚本缺少执行权限，赋予 `bin/` 包装脚本可执行位：
+
+```bash
+chmod +x bin/bili-codex bin/bili-agy
 ```
 
 ## 2. 配置 Magpie（通用 Agent 能力同步）
@@ -30,9 +36,9 @@ Magpie 专职管理通用能力（`AGENTS.md`、Skills、MCP Servers、Hooks/Plu
 
 > **职责约束**：不在 Magpie 中启用 `magpie library rtk` 或将其网关用于 Billion Context；这两类上下文压缩插件在第 4 节独立安装与接入。
 
-### 2.1 方式一：优先用 Magpie 原生加密同步恢复全量状态（推荐老用户换机）
+### 2.1 方式一：通过 Magpie 原生加密同步恢复全量状态（推荐老用户换机）
 
-若已有配置好的旧机器，建议通过 Magpie 原生加密通道同步 Library、Settings、MCP 及其密钥：
+若已有配置好的旧机器，优先通过 Magpie 原生加密通道同步 Library、Settings、MCP 及其密钥：
 
 - 持续同步到私有加密 GitHub 仓库：
 
@@ -62,7 +68,7 @@ Magpie 专职管理通用能力（`AGENTS.md`、Skills、MCP Servers、Hooks/Plu
    - **自研技能（本地导入）**：
      - `skills/codex-worker` → 仅勾选 `antigravity`、`agy`（禁止勾选 `codex`）。
      - `skills/git-commit` → 勾选 `codex`。
-   - **外部技能（GitHub 链接导入）**：在 Magpie 的 Library 页面直接填入 GitHub 链接（如 `https://github.com/obra/superpowers`、`https://github.com/HKUSTDial/Supervisor-Skills`），并保持 `skill auto-update` 开启以自动追踪更新。
+   - **外部技能（GitHub 链接导入）**：在 Magpie 的 Library 页面填入 GitHub 链接（如 `https://github.com/obra/superpowers`、`https://github.com/HKUSTDial/Supervisor-Skills`），保持 `skill auto-update` 开启以自动追踪更新。
    - **MCP Servers 与 Hooks**：在 Magpie Library 中添加所需 MCP / Hooks，敏感密钥通过环境变量或 Magpie 加密同步保管。
 
 3. **触发一次全量分发并确认状态**：
@@ -83,82 +89,74 @@ uv run scripts/sync_codex_config.py
 
 如需写入非默认路径，可直接追加目标文件路径作为参数。
 
-## 4. 独立安装与配置上下文压缩插件（RTK 与 Billion Context）
+## 4. 独立安装与接入上下文压缩插件（最稳组合）
 
-这两款工具**不经由 Magpie 管理**，按各目标 Agent 的实际支持情况单独安装、配置和调整接入方式。
+这两款工具**不经由 Magpie 管理**，按“RTK 全局覆盖全部入口 + Billion Context 专供 T3 Code 与 CLI、原生桌面端直连”的稳定组合落地。
 
-### 4.1 RTK（终端输出去噪）
+### 4.1 RTK（全局透明覆盖全部 5 个入口）
 
-1. **同步跨平台过滤策略**：脚本自动解析当前系统的 RTK 配置路径（Windows `%APPDATA%\rtk\config.toml`、macOS `~/Library/Application Support/rtk/config.toml`、Linux `${XDG_CONFIG_HOME:-~/.config}/rtk/config.toml`）：
+> **顺序建议**：在完成第 2 节 `magpie library sync` 之后执行 RTK 初始化，确保 `~/.codex/AGENTS.md` 同时保留 Magpie 同步块与 `@...\RTK.md` 引用。
+
+1. **同步跨平台过滤策略**：自动解析当前系统的 RTK 配置路径（Windows `%APPDATA%\rtk\config.toml`、macOS `~/Library/Application Support/rtk/config.toml`、Linux `${XDG_CONFIG_HOME:-~/.config}/rtk/config.toml`）：
 
    ```bash
    uv run scripts/sync_rtk_config.py --dry-run
    uv run scripts/sync_rtk_config.py
    ```
 
-2. **按目标 Agent 独立挂载 Hook（按实际可用性验证调整）**：
+2. **分别挂载 Codex 与 Antigravity 全局 Hook / 插件**：
 
    ```bash
    rtk init -g --codex
    rtk init -g --agent antigravity
-   rtk init --show
    ```
 
-   日常通过 `rtk gain` 检查收益；若某些命令不应被过滤，将其加入 [configs/rtk/config.toml](../configs/rtk/config.toml) 的 `hooks.exclude_commands` 后重新同步。
+   - `rtk init -g --codex` 写入 `~/.codex/hooks.json`、`~/.codex/RTK.md` 与 `~/.codex/AGENTS.md` 引用，同时覆盖 Codex CLI、Codex Desktop、T3 Code（Codex）与 `codex exec`。
+   - `rtk init -g --agent antigravity` 在 `~/.gemini/config/plugins/rtk/` 创建标准插件（`plugin.json`、`hooks.json`、`rules/AGENTS.md`），不修改 `GEMINI.md`，同时覆盖 Antigravity App、`agy` 与 T3 Code（Antigravity）。安装后在 Antigravity App 的 Plugins 列表确认 `rtk` 已启用，并确认 `rtk` 在系统/用户 `PATH` 中。
+   - 日常可通过 `rtk gain` 查看压缩统计；需排除特定命令时，编辑 [configs/rtk/config.toml](../configs/rtk/config.toml) 的 `hooks.exclude_commands` 后重新同步。
 
-### 4.2 Billion Context（长会话历史折叠）
+### 4.2 Billion Context（T3 Code + CLI 会话级接入，桌面端直连）
 
-按目标 Agent 单独试验和接入，以下为当前参考方式：
+本仓库在 [bin/](../bin/) 提供跨平台薄包装脚本，每次启动自动拉起会话级独立代理并在退出时回收（日志仅走 `stderr`，`stdout` 保持纯净以兼容 JSON-RPC / ACP 通信）：
 
-1. **启动器模式（零手动代理配置）**：
+- **Windows**：`bin/bili-codex.cmd`、`bin/bili-agy.cmd`
+- **macOS / Linux**：`bin/bili-codex`、`bin/bili-agy`
 
-   ```bash
-   bili codex
-   bili antigravity
-   ```
+具体分工与用法：
 
-2. **插件 + 代理分离模式（按需选用）**：
+1. **终端 CLI 直接使用**：
+   - Codex CLI：运行 `bin/bili-codex`（自动附加 `-c features.context_management=false`，与 Codex Desktop 的原生配置互不干扰）。
+   - Antigravity CLI：运行 `bin/bili-agy`（自动通过 `CLOUD_CODE_URL` 重写接入，无需 MITM 证书）。
+   - 如需更短命令，可将本仓库 `bin/` 目录加入 `PATH`。
+2. **原生桌面端保持直连**：
+   - **Codex Desktop**：直接启动，使用 [configs/codex/config.toml](../configs/codex/config.toml) 中的原生 `features.context_management = true`。
+   - **Antigravity App**：直接启动，无需维护后台 `bili start` 守护进程。
+3. **TUN 代理与上游代理串联说明**：
+   - **开启 TUN 代理时**：通常无需设置任何额外代理参数，只需确认本地环回地址（`127.0.0.1`、`localhost`、`::1`）排除在 TUN 之外且保留 `NO_PROXY=127.0.0.1,localhost,::1`。
+   - **非 TUN 或遇到 TUN `fake-ip` 转发异常时**：设置环境变量 `BILI_UPSTREAM_PROXY=http://127.0.0.1:<代理端口>`，`bin/bili-codex` 与 `bin/bili-agy` 会自动为 `bili` 注入 `-F` 显式上游转发（也可写入 `~/.config/billion-context/billion-context.json`）。
 
-   ```bash
-   bili plugin install codex
-   ```
-
-   为目标会话设置本地代理环境变量（默认端口 `8787`）：
-
-   - **macOS / Linux**：
-
-     ```bash
-     export HTTP_PROXY=http://localhost:8787
-     export HTTPS_PROXY=http://localhost:8787
-     ```
-
-   - **Windows PowerShell**：
-
-     ```powershell
-     $env:HTTP_PROXY = "http://localhost:8787"
-     $env:HTTPS_PROXY = "http://localhost:8787"
-     ```
-
-   验证代理健康状态：
-
-   ```bash
-   curl -s http://localhost:8787/__bili/health
-   ```
-
-> **压缩防重叠提示**：[configs/codex/config.toml](../configs/codex/config.toml) 默认开启 `features.context_management = true`。在 Codex 接入 Billion Context 后，若观察到重复折叠，可将本地 `~/.codex/config.toml` 中的 `features.context_management` 调整为 `false`。
+> **可选进阶（仅在确需桌面端强接 Billion Context 时）**：需先将 `bili start`（默认端口 `8787`）配置为后台常驻服务；Codex Desktop 需在 `~/.codex/.env` 配置 `HTTP_PROXY` / `HTTPS_PROXY=http://127.0.0.1:8787`、`NO_PROXY=localhost,127.0.0.1,::1` 及 `SSL_CERT_FILE` / `CODEX_CA_CERTIFICATE`（指向 `bili` MITM CA `.pem`），同时关闭 `~/.codex/config.toml` 的 `features.context_management`；Antigravity App 需带 `CLOUD_CODE_URL=http://127.0.0.1:8787/bili/https://daily-cloudcode-pa.googleapis.com` 启动并实测兼容性。停掉常驻 `bili start` 会导致已绑定桌面端断连，默认不推荐启用。
 
 ## 5. 配置 T3 Code 双 Provider 入口
 
-打开 T3 Code，进入 **Settings → Providers**：
+打开 T3 Code，进入 **Settings → Providers**，将两个 Provider 的 **Binary path** 指向本仓库 `bin/` 中的绝对路径：
 
-1. **Antigravity Provider**：保持 **Binary path** 留空以使用 T3 Code 托管的 Antigravity ACP Runtime，或显式指向本机 `agy` 可执行文件，使用 Gemini 订阅完成认证。
-2. **Codex Provider**：指向本机已登录的 `codex` 可执行文件，自动复用 `~/.codex/config.toml` 及 Magpie 分发的通用资产。
+1. **Antigravity Provider**：
+   - Windows：`<repo>\bin\bili-agy.cmd`
+   - macOS / Linux：`<repo>/bin/bili-agy`
+   - 使用 Gemini 订阅完成认证。
+2. **Codex Provider**：
+   - Windows：`<repo>\bin\bili-codex.cmd`
+   - macOS / Linux：`<repo>/bin/bili-codex`
+   - 自动复用 `~/.codex/config.toml`、Magpie 分发的通用资产与全局 RTK Hook。
+
+（若某台机器暂不需要 Billion Context，可将 Binary path 留空或指向原生 `agy` / `codex`。）
 
 ## 6. 环境验收清单
 
 ### 6.1 自动检查
 
-运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、CLI 可用性与本机配置漂移：
+运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、包装脚本、CLI 可用性与本机配置/RTK Hook 状态：
 
 ```bash
 uv run scripts/check_env.py
@@ -173,6 +171,7 @@ uv run scripts/check_env.py --strict
 ### 6.2 端到端冒烟验收
 
 1. **Magpie 通用资产**：执行 `magpie library`，确认 `rules/AGENTS.md`、自研技能与外部 GitHub 技能的目标 Agent 勾选正确。
-2. **主 → 执行编排链路**：在 Antigravity App 或 T3 Code（Antigravity 线程）中确认可见 `codex-worker`，并触发一次只读 `codex exec -s read-only` 任务，确认 GPT 执行 Agent 返回结果且未拉起嵌套子代理。
-3. **执行 Agent 与独立压缩**：在 Codex Desktop 或 T3 Code（Codex 线程）中确认 `git-commit` 技能可用；按需验证独立挂载的 RTK（`rtk gain`）与 Billion Context 接入状态。
-4. **同步幂等性**：重复运行 `uv run scripts/sync_codex_config.py` 与 `uv run scripts/sync_rtk_config.py`，均应输出 `Already in sync`。
+2. **RTK 全链路**：分别在 Codex 与 Antigravity 中运行一次只读命令（如 `git status`），再执行 `rtk gain` 确认拦截计数增长。
+3. **Billion Context 包装脚本**：在终端运行 `bin/bili-codex --version` 与 `bin/bili-agy --version`（Windows 对应 `.cmd`），确认标准输出仅返回干净版本号且无代理报错；随后在 T3 Code 分别新建 Antigravity 与 Codex 线程验证正常收发消息。
+4. **主 → 执行编排链路**：在 Antigravity App 或 T3 Code（Antigravity 线程）中确认可见 `codex-worker`，并触发一次只读 `codex exec -s read-only` 任务，确认 GPT 执行 Agent 返回结果且未拉起嵌套子代理。
+5. **同步幂等性**：重复运行 `uv run scripts/sync_codex_config.py` 与 `uv run scripts/sync_rtk_config.py`，均应输出 `Already in sync`。

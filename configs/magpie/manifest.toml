@@ -18,7 +18,7 @@ mcp_router = true
 id = "global-agents"
 source = "rules/AGENTS.md"
 targets = ["antigravity", "agy", "codex"]
-notes = "Shared global instructions pushed via `magpie library instructions set rules/AGENTS.md`."
+notes = "Shared global instructions pushed via `magpie library instructions set rules/AGENTS.md` to antigravity, agy, and codex."
 
 [[skills]]
 id = "codex-worker"
@@ -52,14 +52,49 @@ targets = ["antigravity", "agy", "codex"]
 scope = "global-or-project"
 notes = "Imported directly in Magpie via GitHub URL; enable globally or per project as needed."
 
-# Add sanitized MCP server declarations below (keep credentials in env vars or Magpie encrypted sync):
-#
-# [[mcp_servers]]
-# id = "example-mcp"
-# command = "npx"
-# args = ["-y", "@example/mcp-server"]
-# targets = ["antigravity", "agy", "codex"]
-# env_vars = ["EXAMPLE_API_KEY"]
+[[skills]]
+id = "zhihu-fetcher"
+kind = "github"
+url = "https://github.com/handsomestWei/zhihu-fetch-skill"
+targets = ["antigravity", "agy", "codex"]
+scope = "global"
+notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream updates automatically."
+
+# Sanitized MCP server declarations (keep credentials in local env vars or Magpie encrypted sync).
+
+[[mcp_servers]]
+id = "magpie-artifacts"
+command = "magpie"
+args = ["mcp", "artifacts"]
+targets = ["antigravity", "agy", "codex"]
+notes = "Built-in Magpie artifacts MCP server."
+
+[[mcp_servers]]
+id = "magpie-memory"
+command = "magpie"
+args = ["mcp", "memory"]
+targets = ["antigravity", "agy", "codex"]
+notes = "Built-in Magpie memory MCP server."
+
+[[mcp_servers]]
+id = "qmd"
+command = "npx"
+args = ["-y", "@tobilu/qmd", "mcp"]
+targets = ["antigravity", "agy"]
+notes = "Cross-platform launcher for @tobilu/qmd MCP (if installed globally, `qmd mcp` can be set locally via `magpie library mcp here`)."
+
+[[mcp_servers]]
+id = "zhihu"
+command = "uvx"
+args = ["zhihu-search", "serve"]
+targets = ["antigravity", "agy"]
+env_vars = [
+    "ZHIHU_ACCESS_SECRET",
+    "ZHIHU_ALLOW_PAID",
+    "ZHIHU_DAILY_CALL_LIMIT",
+    "ZHIHU_MCP_TOOLS",
+]
+notes = "Zhihu search MCP server; provide credentials and limits via local env vars or Magpie encrypted sync."
 
 # Add shared hook/plugin declarations below as needed (excluding RTK and Billion Context):
 #

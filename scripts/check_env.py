@@ -26,6 +26,7 @@ MANIFEST = REPO_ROOT / "configs" / "magpie" / "manifest.toml"
 CONFIGS = (CODEX_SOURCE, RTK_SOURCE, MANIFEST)
 REQUIRED_FILES = (
     "rules/AGENTS.md", "docs/architecture.md", "docs/deployment.md", "scripts/sync_magpie.py",
+    "bin/bili-codex.cmd", "bin/bili-codex", "bin/bili-agy.cmd", "bin/bili-agy",
 )
 COMMANDS = ("git", "uv", "agy", "codex", "magpie", "rtk", "bili", "t3")
 AGENT_ASSETS = (
@@ -33,6 +34,10 @@ AGENT_ASSETS = (
     ".gemini/config/GEMINI.md",
     ".gemini/config/skills/codex-worker/SKILL.md",
     ".codex/skills/git-commit/SKILL.md",
+    ".codex/hooks.json",
+    ".codex/RTK.md",
+    ".gemini/config/plugins/rtk/plugin.json",
+    ".gemini/config/plugins/rtk/hooks.json",
 )
 CONFIG_ERRORS = (OSError, UnicodeError, TOMLKitError)
 

@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ -n "${BILI_UPSTREAM_PROXY:-}" ]; then
+    exec bili -F "$BILI_UPSTREAM_PROXY" --no-auto-update codex -- -c features.context_management=false "$@"
+fi
+
+exec bili --no-auto-update codex -- -c features.context_management=false "$@"
