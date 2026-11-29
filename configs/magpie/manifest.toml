@@ -26,7 +26,7 @@ kind = "local"
 source = "skills/codex-worker"
 targets = ["antigravity", "agy"]
 scope = "global"
-notes = "Primary-agent-only delegation skill invoking Codex CLI (`codex exec`). Never enable on Codex."
+notes = "Primary-agent-only Codex/GPT delegation skill (prefers host-native cross-model delegation tools such as T3 Code's delegate_work/delegate_task; falls back to Codex CLI `codex exec`). Never enable on Codex."
 
 [[skills]]
 id = "git-commit"

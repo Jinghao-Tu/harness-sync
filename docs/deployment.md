@@ -173,5 +173,5 @@ uv run scripts/check_env.py --strict
 1. **Magpie 通用资产**：执行 `magpie library`，确认 `rules/AGENTS.md`、自研技能与外部 GitHub 技能的目标 Agent 勾选正确。
 2. **RTK 全链路**：分别在 Codex 与 Antigravity 中运行一次只读命令（如 `git status`），再执行 `rtk gain` 确认拦截计数增长。
 3. **Billion Context 包装脚本**：在终端运行 `bin/bili-codex --version` 与 `bin/bili-agy --version`（Windows 对应 `.cmd`），确认标准输出仅返回干净版本号且无代理报错；随后在 T3 Code 分别新建 Antigravity 与 Codex 线程验证正常收发消息。
-4. **主 → 执行编排链路**：在 Antigravity App 或 T3 Code（Antigravity 线程）中确认可见 `codex-worker`，并触发一次只读 `codex exec -s read-only` 任务，确认 GPT 执行 Agent 返回结果且未拉起嵌套子代理。
+4. **主 → 执行编排链路**：确认 Antigravity 侧可见 `codex-worker`；在 Antigravity App 中触发一次只读 `codex exec -s read-only` 任务，在 T3 Code（Antigravity 线程）中通过宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）触发一次只读 Codex 子线程，确认 GPT 执行 Agent 返回结果且未拉起嵌套子代理。
 5. **同步幂等性**：重复运行 `uv run scripts/sync_codex_config.py` 与 `uv run scripts/sync_rtk_config.py`，均应输出 `Already in sync`。

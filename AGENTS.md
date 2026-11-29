@@ -11,7 +11,7 @@
 6. `bin/` 保存供 T3 Code 与终端 CLI 调用的跨平台 Billion Context 启动包装脚本（`bili-codex` / `bili-agy` 及其 Windows `.cmd` 版本），支持通过 `BILI_UPSTREAM_PROXY` 可选串联上游代理。
 7. `scripts/` 保存跨平台同步与只读验收脚本（通过 `uv run` 执行），其中 `uv run scripts/check_env.py` 用于检查仓库完整性、CLI 可用性与本机配置/RTK Hook 状态（`--strict` 模式要求全部就绪）。
 8. `skills/` 保存个人自研技能与外部技能链接清单，完整清单见 [skills/list.md](skills/list.md)；外部技能不使用 Git submodule，直接由 Magpie 通过 GitHub 链接导入并监控更新。
-   - [skills/codex-worker/](skills/codex-worker/) 保存主 Agent 编排 Codex CLI 执行子任务的技能，经 Magpie 定向分发至 `antigravity` / `agy`（禁止在 Codex 侧启用）。
+   - [skills/codex-worker/](skills/codex-worker/) 保存主 Agent 编排 Codex/GPT 执行子任务的技能（优先调用宿主原生跨模型委派工具，如 T3 Code 的 `delegate_work` / `delegate_task`，无原生工具时回退 Codex CLI `codex exec`），经 Magpie 定向分发至 `antigravity` / `agy`（禁止在 Codex 侧启用）。
    - [skills/git-commit/](skills/git-commit/) 保存按需创建原子提交的技能，经 Magpie 定向分发至 `codex`。
 9. 技能的 `short_description` 使用中文，`description`、`default_prompt` 和正文使用英文。
 10. `AGENTS.md` 与 `skills/list.md` 保持逐项编号、条目下附简短备注的紧凑风格，不增加分类小标题或表格；`docs/` 下的架构与部署文档可使用标题、Mermaid 图表与代码块，保持精炼、不重复已有说明。

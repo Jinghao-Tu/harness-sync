@@ -35,5 +35,5 @@
 
 8. [codex-worker](codex-worker/SKILL.md)
 
-   - 自研技能，指导主 Agent 通过 `codex exec` 调用 Codex CLI（`gpt-6.2-sol` / `gpt-6.2-astra`）作为隔离的执行 Agent 完成任务。
+   - 自研技能，指导主 Agent 编排 Codex/GPT（`gpt-6.2-sol` / `gpt-6.2-astra`）作为隔离的执行 Agent 完成任务；在 T3 Code 等提供原生跨模型委派工具的宿主优先调用原生工具（如 `delegate_work` / `delegate_task`），在 Antigravity App / 独立 `agy` 回退至 Codex CLI（`codex exec`）。
    - 仅面向主 Agent（`antigravity`、`agy`），经 Magpie 分发至 `~/.gemini/config/skills/codex-worker/`，禁止在 Codex 侧启用。
