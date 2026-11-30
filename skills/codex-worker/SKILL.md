@@ -58,23 +58,43 @@ user explicitly specifies them:
 
 Apply these boundaries on every delegation:
 
-- **Permission level**: keep research, codebase inspection, and code review
-  read-only; grant workspace write access for implementation and local checks;
-  use unrestricted access only when required and explicitly authorized by the
-  user.
-- **Flat execution**: keep nested Codex subagents disabled so delegated workers
-  do not recursively spawn additional workers.
-- **Parallel write safety**: when launching multiple write workers in parallel,
-  assign strictly disjoint file paths or isolate each worker in its own Git
-  worktree.
-
-When using `codex exec`, enforce these explicitly on every call:
-
-- Pass `-s` / `--sandbox`: `-s read-only`, `-s workspace-write`, or
-  `-s danger-full-access`.
-- Pass `-c agents.enabled=false` and `-c features.multi_agent_v2=false`.
-- Pass `--worktree` when isolating parallel write workers without disjoint path
-  boundaries.
+- **Permission level by transport**: keep research, codebase inspection, and
+  code review read-only; grant workspace write access for implementation and
+  local checks; use unrestricted access only when required and explicitly
+  authorized by the user.
+  - **Host-native delegation (e.g. T3 Code `delegate_task`)**: narrowed
+    `runtimeMode` values pause for approval rather than enforcing a read-only
+    sandbox, and global Codex config may default to full access. For read-only
+    tasks, set the matching `role` (`research` or `review`), state explicit
+    read-only and no-side-effect rules in the prompt, and verify `git status`
+    shows no unintended changes afterward. When OS-level write blocking is
+    required (such as running untrusted code), fall back to `codex exec -s
+    read-only`.
+  - **Codex CLI (`codex exec`)**: pass `-s read-only`, `-s workspace-write`, or
+    `-s danger-full-access` on every call to override global `sandbox_mode`.
+- **Flat execution**: keep nested Codex subagents disabled across all
+  transports so delegated workers stay single-layer. Include a no-subagent
+  constraint in native delegation prompts (do not rely solely on host config),
+  and always pass `-c agents.enabled=false` and `-c features.multi_agent_v2=false`
+  on `codex exec`.
+- **Workspace and parallel isolation**:
+  - **Parallel read-only tasks**: run concurrently in the shared workspace; do
+    not create extra worktrees, which add overhead and hide uncommitted edits.
+  - **Shared vs. worktree for write tasks**: a worktree starts from a clean
+    `HEAD` checkout and excludes uncommitted parent changes. Keep write tasks
+    that depend on uncommitted edits in the shared workspace (using strictly
+    disjoint file paths or running sequentially). Use `isolation: "worktree"`
+    (or `codex exec --worktree`) for independent write tasks, edits touching
+    shared config or lockfiles, or isolated builds/PRs.
+  - **Shared resource contention**: in the shared workspace, disjoint file
+    paths do not prevent contention on package installs, lockfiles, Git index
+    locks, fixed test ports, local databases, or shared build directories. Keep
+    parallel shared-workspace workers to lightweight isolated checks, and run
+    installs, full builds, or integration tests once from the primary agent
+    after consolidation.
+  - **Worktree handoff**: unless explicitly authorized, workers should not
+    `git push` or open PRs; the primary agent inspects diffs, merges or
+    cherry-picks accepted changes, and cleans up worktrees.
 
 ## CLI Invocation (`codex exec`)
 
@@ -131,24 +151,39 @@ sandbox.
 
 ## Prompt Structure
 
-Codex workers do not see the primary conversation. Make every prompt
-self-contained with four concise sections:
+Codex workers do not see the primary conversation. Keep every prompt
+self-contained and proportional to task size (1–2 sentences per section for
+small tasks; avoid boilerplate):
 
-1. **Goal**: the exact outcome or behavior to deliver.
-2. **Scope**: files or directories allowed to inspect or modify, plus explicit
-   boundaries not to touch.
-3. **Constraints**: repository conventions, compatibility requirements, and
-   non-goals.
-4. **Checks**: exact validation commands to run before finishing, and a request
-   for a concise final summary (changes made, files touched, checks run, and
-   remaining risks).
+1. **Goal**: the exact outcome, behavior, or question to deliver.
+2. **Context**: minimal verified starting state — relevant file paths, symbols
+   or line numbers, reproduced error output, settled design decisions, and any
+   unrelated uncommitted files in the workspace that must remain untouched.
+3. **Scope**: files or directories allowed to inspect or modify, explicit
+   out-of-bounds areas, and whether the task is read-only or write-enabled.
+4. **Constraints**: repository conventions, compatibility requirements,
+   non-goals, single-layer execution (no nested subagents), Git rules (default:
+   leave changes uncommitted, never push or open PRs), and a **stop-and-report
+   rule**: if the root cause lies outside `Scope`, requires new dependencies or
+   public interface changes, or contradicts `Context`, stop editing and report
+   the evidence and options instead of expanding scope.
+5. **Checks / Output** (tailored by task type):
+   - **Write tasks (`Checks`)**: list the exact targeted validation commands to
+     run (keep verification bounded; do not add new tests unless requested or
+     needed to catch a specific regression), and ask for a concise summary
+     separating executed commands with observed outcomes from skipped checks
+     and reasons, plus files touched and remaining risks.
+   - **Read-only tasks (`Output` for research / review)**: state the specific
+     questions or review baseline (such as diff or commit range), require
+     `file:line` evidence distinguishing verified facts from inferences, rank
+     review findings by actual impact and severity, and omit style-only noise.
 
 ## Verification and Escalation
 
 1. Never accept a worker's summary on faith. Inspect `git status`, `git diff`,
    and relevant check output before reporting completion to the user.
-2. Confirm the worker stayed within its assigned scope and preserved unrelated
-   user changes.
+2. Confirm the worker stayed within its assigned scope, preserved unrelated
+   user changes, and left the workspace clean on read-only tasks.
 3. On failure, retry with concrete error evidence. Escalate from `gpt-6.2-sol`
    to `gpt-6.2-astra` when deeper reasoning is needed.
 4. Stop automatic retries after 2 failed attempts on the same task, then report

@@ -91,7 +91,7 @@ flowchart TD
 
 - **主 Agent（Antigravity / `agy`，Gemini 订阅）**：负责理解问题、规划设计、撰写自包含的执行 Prompt、调用执行 Agent 并在完成后独立检查 `git status`、`git diff` 与验证输出。
 - **执行 Agent（Codex CLI / Runtime，GPT 订阅）**：负责具体实现、多文件重构、测试执行、调试与独立代码审查。在 [configs/codex/config.toml](../configs/codex/config.toml) 中关闭嵌套子代理（`agents.enabled = false`、`features.multi_agent_v2 = false`），保持执行链路扁平可控。
-- **跨层编排桥**：主 Agent 遵循 [skills/codex-worker/SKILL.md](../skills/codex-worker/SKILL.md) 统一委派规范与四段式自包含 Prompt。在 T3 Code 中优先调用宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）直连 Codex 子线程并自动复用 `bili-codex`；在 Antigravity App 与独立 `agy` CLI 中回退至非交互 `codex exec`，显式指定 `--sandbox` 权限级别并通过 stdin 传参、`-o` 输出摘要文件以隔离上下文；并行写入任务均需划分互不重叠的文件边界或使用独立 worktree。
+- **跨层编排桥**：主 Agent 遵循 [skills/codex-worker/SKILL.md](../skills/codex-worker/SKILL.md) 统一委派规范与自包含 Prompt 结构。在 T3 Code 中优先调用宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）直连 Codex 子线程并自动复用 `bili-codex`；在 Antigravity App 与独立 `agy` CLI 中回退至非交互 `codex exec`，显式指定 `--sandbox` 权限级别并通过 stdin 传参、`-o` 输出摘要文件以隔离上下文；并行写入任务按是否依赖未提交改动选择共享工作区不相交文件边界或独立 worktree。
 
 ### L3 · 独立上下文压缩插件层（脱离 Magpie 单独管理）
 
