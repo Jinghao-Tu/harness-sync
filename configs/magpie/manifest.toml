@@ -1,13 +1,13 @@
 # Declarative Magpie Library manifest for general agent capabilities ONLY.
 # Scope: Instructions (AGENTS.md), Skills (local + GitHub URLs), MCP servers, and Hooks/Plugins.
-# Explicitly excluded: RTK and Billion Context (installed and wired independently per agent).
+# Explicitly excluded: RTK, Billion Context, and agy-fast (installed and wired independently).
 # Keep secrets/tokens out of Git; store them in local env vars or Magpie encrypted sync (`magpie github`).
 
 schema_version = 1
 
 [meta]
 role = "magpie-general-capabilities"
-notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK and Billion Context."
+notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK, Billion Context, and agy-fast."
 
 [magpie]
 # Baseline behavior flags applied to Magpie's Library subsystem.
@@ -96,7 +96,7 @@ env_vars = [
 ]
 notes = "Zhihu search MCP server; provide credentials and limits via local env vars or Magpie encrypted sync."
 
-# Add shared hook/plugin declarations below as needed (excluding RTK and Billion Context):
+# Add shared hook/plugin declarations below as needed (excluding RTK, Billion Context, and agy-fast):
 #
 # [[hooks]]
 # id = "example-hook"

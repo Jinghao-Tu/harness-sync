@@ -13,7 +13,7 @@
 | 执行 Agent（GPT） | Codex Desktop、Codex CLI（`codex`） | 编码执行、`codex exec` 子任务、T3 Code 接入 | `codex --version` 并完成 GPT 订阅登录 |
 | 统一控制面板 | T3 Code（`t3code`） | 统一管理 `agy` 与 `codex` 会话及 worktree | 客户端可正常启动 |
 | 通用能力控制面 | Magpie（`yetone/magpie`） | 统一分发 Rules、Skills、MCP、Hooks/Plugins | `magpie --version` 或桌面端可打开 |
-| Antigravity 本地工具 | Node.js 20+、agy-fast（可选安装 ripgrep） | 为 App、CLI、T3 Antigravity 提供五个批量工具 | `node --version`，插件自检见[第 5.1 节](#agy-fast) |
+| Antigravity 本地工具 | Node.js 20+、agy-fast（可选安装 ripgrep） | 为 App、CLI、T3 Antigravity 提供五个批量工具 | `node --version`，插件自检见[第 6 节](#agy-fast) |
 | 独立压缩插件 | RTK（`rtk`）、Billion Context（`bili`） | 全局终端输出去噪与 T3 Code / CLI 长会话折叠 | `rtk --version`、`bili --version` |
 
 ## 1. 拉取本仓库
@@ -35,7 +35,7 @@ chmod +x bin/bili-codex bin/bili-agy bin/t3/agy
 
 Magpie 专职管理通用能力（`AGENTS.md`、Skills、MCP Servers、Hooks/Plugins）并写入 `antigravity`、`agy` 与 `codex`。其 Library 配置目录默认位于 `~/.config/magpie/`（包含 `library.json` 与 `library/`）。
 
-> **职责约束**：不在 Magpie 中启用 `magpie library rtk` 或将其网关用于 Billion Context；这两类上下文压缩插件在第 4 节独立安装与接入。
+> **职责约束**：不在 Magpie 中启用 `magpie library rtk` 或将其网关用于 Billion Context，也不经由 Magpie 管理 `agy-fast`；上下文压缩插件在第 4 节独立安装，Antigravity 本地工具插件在第 6 节独立安装。
 
 ### 2.1 方式一：通过 Magpie 原生加密同步恢复全量状态（推荐老用户换机）
 
@@ -158,18 +158,18 @@ uv run scripts/sync_t3_config.py
 
 <a id="agy-fast"></a>
 
-### 5.1 安装 agy-fast 完整插件
+## 6. 安装 Antigravity 本地工具插件（agy-fast）
 
-先在 T3 启用 Antigravity 并打开一次该 provider，让 T3 创建独立的配置目录。安装器会把插件部署到 `~/.gemini/config/plugins/agy-fast`，供原生 CLI 和 App 加载，并同步到已有的 T3 Antigravity profile。后续新增或重建 profile 时，重新执行同一安装命令即可。默认目录下无需手改 T3 的 `mcp_config.json` 或另行注册 stdio 服务。[上游安装器 v0.3.3](https://github.com/INK-Q/agy-fast/blob/v0.3.3/scripts/install.mjs)
+本步骤安排在 T3 Code 配置之后：先在 T3 启用 Antigravity 并打开一次该 provider，让 T3 创建独立的配置目录。安装器会把插件部署到 `~/.gemini/config/plugins/agy-fast`，供原生 CLI 和 App 加载，并同步到已有的 T3 Antigravity profile（Windows 下优先以 NTFS junction 链接）。后续新增或重建 profile 时，重新执行同一安装命令即可。默认目录下无需手改 T3 的 `mcp_config.json` 或另行注册 stdio 服务。[上游安装器 v0.3.3](https://github.com/INK-Q/agy-fast/blob/v0.3.3/scripts/install.mjs)
 
-以下命令可在 macOS、Linux 或 Windows PowerShell 运行。基线固定为 `0.3.3`，更新策略为仅通知。
+以下命令可在 macOS、Linux 或 Windows PowerShell 运行。基线固定为 `0.3.3`，更新策略为仅通知；`install` 结尾会自动跑一遍健康检查，`doctor` 可用于后续排障或新增 T3 profile 后的独立复检：
 
-```sh
+```bash
 npx --yes agy-fast@0.3.3 install --auto-update notify
 npx --yes agy-fast@0.3.3 doctor
 ```
 
-自检应显示 MCP 握手成功、五个工具全部列出、`SessionStart: OK`、严格校验通过，并为使用中的 T3 profile 显示 `OK`。打开 Antigravity App 的 **Customizations → Installed** 确认插件已启用。CLI 和 T3 用新会话，已打开的桌面窗口可在保存当前工作后重新加载。
+自检应显示 MCP 握手成功、五个工具全部列出、`SessionStart: OK`，并为使用中的 T3 profile 显示 `OK`；当原生 `agy` 位于 `PATH` 中时，还会输出 `agy validate: PASSED (--strict)`。打开 Antigravity App 的 **Customizations → Installed** 确认插件已启用。CLI 和 T3 用新会话，已打开的桌面窗口可在保存当前工作后重新加载。
 
 | 工具 | 适用任务 |
 | --- | --- |
@@ -177,13 +177,13 @@ npx --yes agy-fast@0.3.3 doctor
 | `quick_outline`、`read_slices` | 获取文件符号大纲、分段读取代码 |
 | `apply_edits`、`run_checks` | 批量编辑文件、运行构建或测试并收集精简输出 |
 
-更新时把安装命令中的版本换成已选定的发布版，再跑自检。回退时用相同方式安装之前的版本。需要卸载时运行 `npx --yes agy-fast@0.3.3 uninstall`，安装器会移除全局插件和它在已有 T3 profile 中的副本或链接。
+更新时把安装命令中的版本换成已选定的发布版，再跑自检。回退时用相同方式安装之前的版本。需要卸载时运行 `npx --yes agy-fast@0.3.3 uninstall`，安装器会移除全局插件和它在已有 T3 profile 中的副本或链接。若更新或卸载时在 Windows 上遇到文件占用（`EBUSY` / `EPERM`），先关闭正在运行的 Antigravity 或 T3 会话再重试。
 
-## 6. 环境验收清单
+## 7. 环境验收清单
 
-### 6.1 自动检查
+### 7.1 自动检查
 
-运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、包装脚本、CLI 可用性与本机配置/RTK Hook 状态：
+运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、包装脚本、CLI 可用性与本机配置、RTK Hook 及 `agy-fast` 插件状态：
 
 ```bash
 uv run scripts/check_env.py
@@ -195,7 +195,7 @@ uv run scripts/check_env.py
 uv run scripts/check_env.py --strict
 ```
 
-### 6.2 端到端冒烟验收
+### 7.2 端到端冒烟验收
 
 1. **Magpie 通用资产**：执行 `magpie library`，确认 `rules/AGENTS.md`、自研技能与外部 GitHub 技能的目标 Agent 勾选正确。
 2. **RTK 全链路**：分别在 Codex 与 Antigravity 中运行一次只读命令（如 `git status`），再执行 `rtk gain` 确认拦截计数增长。

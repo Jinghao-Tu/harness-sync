@@ -6,7 +6,7 @@
    - Antigravity 专用的 agy-fast 通过上游安装器部署到 App、CLI 和 T3 隔离 profile，五个工具的安装、更新、卸载与验收见[部署指南](docs/deployment.md#agy-fast)。
 4. [rules/AGENTS.md](rules/AGENTS.md) 是全体 Agent 共用的全局规则，经 Magpie 同步至各工具全局规则目录（如 `~/.gemini/config/GEMINI.md`、`~/.codex/AGENTS.md`）。
 5. `configs/` 保存控制面声明清单与宿主配置模板，不含密钥或本机私密状态。
-   - [configs/magpie/manifest.toml](configs/magpie/manifest.toml) 声明 Magpie Library 管理的通用 Agent 能力（Rules、本地与 GitHub 外部 Skills、MCP 与 Hooks）及其角色目标绑定与行为基线（不包含 RTK 与 Billion Context）；运行 `uv run scripts/sync_magpie.py` 将规则与通用行为基线推送至 Magpie（支持 `--dry-run`）。
+   - [configs/magpie/manifest.toml](configs/magpie/manifest.toml) 声明 Magpie Library 管理的通用 Agent 能力（Rules、本地与 GitHub 外部 Skills、MCP 与 Hooks）及其角色目标绑定与行为基线（不包含 RTK、Billion Context 与 agy-fast）；运行 `uv run scripts/sync_magpie.py` 将规则与通用行为基线推送至 Magpie（支持 `--dry-run`）。
    - [configs/codex/config.toml](configs/codex/config.toml) 是 Codex CLI / Desktop 的全局配置，主要包含关闭嵌套子代理、关闭记忆、开启 goal 模式与 desktop 配置；运行 `uv run scripts/sync_codex_config.py` 增量同步到 `~/.codex/config.toml`（支持 `--dry-run` 与自定义目标路径，缺失项添加，冲突值以仓库为准，表递归合并，数组整体更新，保留目标独有项）。
    - [configs/rtk/config.toml](configs/rtk/config.toml) 是 RTK 的跨平台过滤与失败保留配置（独立管理，不经 Magpie）；运行 `uv run scripts/sync_rtk_config.py` 增量同步到各平台默认配置路径。
 6. `bin/` 保存供终端 CLI 与 T3 Code 调用的跨平台 Billion Context 启动包装脚本（无需修改用户 `PATH`）：T3 Code 的 Codex 与 Antigravity Provider 由 `scripts/sync_t3_config.py` 按本仓库实际克隆位置自动写入 `bin/bili-codex` 与 `bin/t3/agy` 显式路径（`bin/t3/agy` 满足 `agy` basename 校验，且禁止将 `bin/t3/` 加入 `PATH` 以免递归）；终端 CLI 按需直接按路径运行 `bin/bili-codex` / `bin/bili-agy`；均支持通过 `BILI_UPSTREAM_PROXY` 可选串联上游代理。

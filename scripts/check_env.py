@@ -43,7 +43,9 @@ AGENT_ASSETS = (
     ".gemini/config/plugins/agy-fast/plugin.json",
     ".gemini/config/plugins/agy-fast/mcp_config.json",
     ".gemini/config/plugins/agy-fast/hooks.json",
+    ".gemini/config/plugins/agy-fast/rules/AGENTS.md",
     ".gemini/config/plugins/agy-fast/dist/mcp-server.mjs",
+    ".gemini/config/plugins/agy-fast/dist/session-start.mjs",
 )
 CONFIG_ERRORS = (OSError, UnicodeError, TOMLKitError)
 
