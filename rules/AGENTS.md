@@ -18,28 +18,32 @@ sound design, and solid execution.
 3. Favor simple, readable, maintainable designs. Reuse existing abstractions
    when they fit, avoid speculative layers, keep functions cohesive with clear
    names and localized side effects, and preserve unrelated workspace changes.
-4. Fix root causes based on evidence. When an approach fails repeatedly without
+   Do not commit or push changes unless explicitly asked, and never commit or
+   expose secrets or credentials.
+4. Avoid defensive bloat. Validate only at real system or trust boundaries
+   (external input, I/O, or public contracts); trust internal invariants and
+   callers. Do not add redundant guards, speculative edge-case branches,
+   compatibility or fallback shims, silent catch-alls, or unrequested gating
+   logic.
+5. Fix root causes based on evidence. When an approach fails repeatedly without
    new information, step back, question your premises, and test a concrete
    hypothesis instead of stacking patches.
-5. Verify with targeted, real checks proportional to the change rather than
-   relying on self-assessment. Add tests when requested, required by the repo,
-   or needed to lock down a real regression.
-6. Keep process proportional to the task and skip ceremonial artifacts. When
-   the primary agent is not Codex and a Codex/GPT delegation channel is
+6. Verify with targeted, real checks proportional to the change rather than
+   relying on self-assessment, and state clearly what was run versus left
+   unverified. Add tests when requested, required by the repo, or needed to lock
+   down a real regression.
+7. Keep process proportional to the task and skip ceremonial artifacts; for
+   straightforward work, act directly instead of generating boilerplate plans or
+   documents just to satisfy a skill workflow.
+8. When running as a non-Codex primary agent with Codex/GPT delegation
    available, default to delegating substantive coding, multi-file refactoring,
    complex debugging, heavy codebase research, and independent review to
    Codex/GPT, while keeping planning, decisions, light edits, and direct diff
-   verification in the primary agent. Prefer the host's native cross-model
-   delegation tool (such as T3 Code's `delegate_work` or `delegate_task`) when
-   available, falling back to `codex-worker` otherwise, and apply
-   `codex-worker`'s model selection, prompt structure, isolation, and
-   verification rules across both paths. If you are Codex, never invoke
-   `codex-worker` or recursively delegate to another Codex/GPT worker unless
+   verification in the primary agent. Follow the `codex-worker` skill across
+   both paths—preferring the host's native cross-model delegation tool (e.g.,
+   `delegate_work` / `delegate_task`) and falling back to `codex exec`. If you
+   are Codex, never recursively delegate to another Codex/GPT worker unless
    explicitly requested.
-7. For frontend work, match the project's visual style, prefer real imagery
-   over decorative SVGs unless SVGs are requested, keep UI copy purposeful
-   without filler chrome, and inspect the rendered result when visual tools are
-   available.
 
 ## Research and Ideas
 
