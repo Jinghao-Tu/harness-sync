@@ -25,6 +25,7 @@ flowchart TD
 
     subgraph L2["L2 · 编排与运行时层 (Orchestration & Runtime)"]
         AGY_RT["Antigravity / agy — 主 Agent (规划 · 讨论 · 文档 · 派单 · 验收)"]
+        AGY_FAST["agy-fast · 本地 MCP 工具与 SessionStart 钩子"]
         CDX_RT["Codex CLI / Runtime — 执行 Agent (编码 · 重构 · 调试 · 测试)"]
     end
 
@@ -62,6 +63,9 @@ flowchart TD
     AGY_RT -- "原生直连 (App)" --> GEMINI
     CDX_RT -- "原生直连 + context_management (Desktop)" --> GPT
 
+    AGY_RT -- "App / CLI / T3 Antigravity" --> AGY_FAST
+    AGY_FAST -- "搜索、读取、编辑、检查" --> WS
+
     AGY_RT -- "Antigravity rtk 插件" --> RTK
     CDX_RT -- "Codex PreToolUse Hook" --> RTK
     RTK --> WS
@@ -92,6 +96,8 @@ flowchart TD
 - **主 Agent（Antigravity / `agy`，Gemini 订阅）**：负责理解问题、规划设计、撰写自包含的执行 Prompt、调用执行 Agent 并在完成后独立检查 `git status`、`git diff` 与验证输出。
 - **执行 Agent（Codex CLI / Runtime，GPT 订阅）**：负责具体实现、多文件重构、测试执行、调试与独立代码审查。在 [configs/codex/config.toml](../configs/codex/config.toml) 中关闭嵌套子代理（`agents.enabled = false`、`features.multi_agent_v2 = false`），保持执行链路扁平可控。
 - **跨层编排桥**：主 Agent 遵循 [skills/codex-worker/SKILL.md](../skills/codex-worker/SKILL.md) 统一委派规范与自包含 Prompt 结构。在 T3 Code 中优先调用宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）直连 Codex 子线程并自动复用 `bili-codex`；在 Antigravity App 与独立 `agy` CLI 中回退至非交互 `codex exec`，显式指定 `--sandbox` 权限级别并通过 stdin 传参、`-o` 输出摘要文件以隔离上下文；并行写入任务按是否依赖未提交改动选择共享工作区不相交文件边界或独立 worktree。
+
+**Antigravity 工具扩展。** App、原生 CLI 和 T3 的 Antigravity provider 共用完整的 agy-fast 插件。它在本地批量操作工作区，减少模型为搜索、编辑和验证而往返的次数。RTK 处理经过它执行的命令输出，Billion Context 在已接入的入口折叠会话历史，模型请求继续沿各入口原有路径发送。部署步骤见[新机部署指南](deployment.md#agy-fast)。
 
 ### L3 · 独立上下文压缩插件层（脱离 Magpie 单独管理）
 

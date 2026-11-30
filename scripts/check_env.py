@@ -30,7 +30,7 @@ REQUIRED_FILES = (
     "bin/bili-codex.cmd", "bin/bili-codex", "bin/bili-agy.cmd", "bin/bili-agy",
     "bin/t3/agy.cmd", "bin/t3/agy", "scripts/sync_t3_config.py",
 )
-COMMANDS = ("git", "uv", "agy", "codex", "magpie", "rtk", "bili", "t3")
+COMMANDS = ("git", "uv", "node", "npx", "agy", "codex", "magpie", "rtk", "bili", "t3")
 AGENT_ASSETS = (
     ".codex/AGENTS.md",
     ".gemini/config/GEMINI.md",
@@ -40,6 +40,10 @@ AGENT_ASSETS = (
     ".codex/RTK.md",
     ".gemini/config/plugins/rtk/plugin.json",
     ".gemini/config/plugins/rtk/hooks.json",
+    ".gemini/config/plugins/agy-fast/plugin.json",
+    ".gemini/config/plugins/agy-fast/mcp_config.json",
+    ".gemini/config/plugins/agy-fast/hooks.json",
+    ".gemini/config/plugins/agy-fast/dist/mcp-server.mjs",
 )
 CONFIG_ERRORS = (OSError, UnicodeError, TOMLKitError)
 

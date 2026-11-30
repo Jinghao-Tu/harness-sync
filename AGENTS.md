@@ -3,6 +3,7 @@
 3. `docs/` 保存顶层架构设计与新机复现文档。
    - [docs/architecture.md](docs/architecture.md) 定义分层架构图、主/执双模型分工（Gemini 规划编排、GPT 代码执行）、Magpie 通用能力控制面边界与独立上下文压缩层（RTK 全入口覆盖、Billion Context 专供 T3 Code 与 CLI）。
    - [docs/deployment.md](docs/deployment.md) 提供 Windows / macOS / Linux 新机安装 AI 软件后的完整复现步骤与验收清单。
+   - Antigravity 专用的 agy-fast 通过上游安装器部署到 App、CLI 和 T3 隔离 profile，五个工具的安装、更新、卸载与验收见[部署指南](docs/deployment.md#agy-fast)。
 4. [rules/AGENTS.md](rules/AGENTS.md) 是全体 Agent 共用的全局规则，经 Magpie 同步至各工具全局规则目录（如 `~/.gemini/config/GEMINI.md`、`~/.codex/AGENTS.md`）。
 5. `configs/` 保存控制面声明清单与宿主配置模板，不含密钥或本机私密状态。
    - [configs/magpie/manifest.toml](configs/magpie/manifest.toml) 声明 Magpie Library 管理的通用 Agent 能力（Rules、本地与 GitHub 外部 Skills、MCP 与 Hooks）及其角色目标绑定与行为基线（不包含 RTK 与 Billion Context）；运行 `uv run scripts/sync_magpie.py` 将规则与通用行为基线推送至 Magpie（支持 `--dry-run`）。
