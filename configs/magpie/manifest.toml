@@ -63,20 +63,6 @@ notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream upda
 # Sanitized MCP server declarations (keep credentials in local env vars or Magpie encrypted sync).
 
 [[mcp_servers]]
-id = "magpie-artifacts"
-command = "magpie"
-args = ["mcp", "artifacts"]
-targets = ["antigravity", "agy", "codex"]
-notes = "Built-in Magpie artifacts MCP server."
-
-[[mcp_servers]]
-id = "magpie-memory"
-command = "magpie"
-args = ["mcp", "memory"]
-targets = ["antigravity", "agy", "codex"]
-notes = "Built-in Magpie memory MCP server."
-
-[[mcp_servers]]
 id = "qmd"
 command = "npx"
 args = ["-y", "@tobilu/qmd", "mcp"]

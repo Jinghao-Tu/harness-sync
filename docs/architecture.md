@@ -127,7 +127,7 @@ RTK 与 Billion Context 分别把守不同方向的数据流，脱离 Magpie 独
 
 1. **Magpie 职责边界**：Magpie 仅管理通用 Agent 能力（Rules、Skills、MCP、Hooks/Plugins）与跨机同步，不通过 Magpie 启用或代理 RTK、Billion Context 与 Antigravity 专属的 `agy-fast` 插件。
 2. **外部技能去 submodule 化**：上游外部技能仅在 [skills/list.md](../skills/list.md) 与 [configs/magpie/manifest.toml](../configs/magpie/manifest.toml) 中记录 GitHub URL，由 Magpie 直接导入并开启 `skill auto-update` 追踪上游变更。
-3. **资产角色定向分发**：全局规则 [rules/AGENTS.md](../rules/AGENTS.md) 在 Magpie 中同步绑定 `antigravity`、`agy` 与 `codex`；Skills 与 MCP 按角色定向绑定：`codex-worker`、`qmd`、`zhihu` 仅分发给主 Agent（`antigravity`、`agy`，禁止在 `codex` 侧启用 `codex-worker`），`git-commit` 面向执行 Agent（`codex`），其余通用技能与内置 MCP 分发给三者。
+3. **资产角色定向分发**：全局规则 [rules/AGENTS.md](../rules/AGENTS.md) 在 Magpie 中同步绑定 `antigravity`、`agy` 与 `codex`；Skills 与 MCP 按角色定向绑定：`codex-worker`、`qmd`、`zhihu` 仅分发给主 Agent（`antigravity`、`agy`，禁止在 `codex` 侧启用 `codex-worker`），`git-commit` 面向执行 Agent（`codex`），其余通用技能分发给三者。
 4. **密钥与本机状态隔离**：本仓库仅保存可公开评审的声明式配置与源码；API Key、OAuth 凭据、本机绝对路径与运行时日志一律留在本机或交由 Magpie 加密同步保管。
 5. **TUN 代理与压缩冲突控制**：
    - 本机开启 TUN 代理时，回环地址（`127.0.0.1`、`localhost`、`::1`）应排除在 TUN 之外，此时 `bin/bili-*` 无需额外上游代理参数；若在 `fake-ip` 模式或非 TUN 环境下需要显式串联上游代理，只需设置环境变量 `BILI_UPSTREAM_PROXY=http://127.0.0.1:<端口>`。
