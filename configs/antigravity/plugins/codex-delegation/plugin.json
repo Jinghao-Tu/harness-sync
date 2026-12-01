@@ -1,0 +1,5 @@
+{
+  "name": "codex-delegation",
+  "version": "1.0.0",
+  "description": "Antigravity-only routing rule that enforces delegating substantive coding, debugging, broad research, and independent review to Codex/GPT via codex-worker."
+}

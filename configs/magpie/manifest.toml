@@ -1,13 +1,13 @@
 # Declarative Magpie Library manifest for general agent capabilities ONLY.
 # Scope: Instructions (AGENTS.md), Skills (local + GitHub URLs), MCP servers, and Hooks/Plugins.
-# Explicitly excluded: RTK, Billion Context, and agy-fast (installed and wired independently).
+# Explicitly excluded: RTK, Billion Context, agy-fast, and Antigravity-only plugins under configs/antigravity/plugins/.
 # Keep secrets/tokens out of Git; store them in local env vars or Magpie encrypted sync (`magpie github`).
 
 schema_version = 1
 
 [meta]
 role = "magpie-general-capabilities"
-notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK, Billion Context, and agy-fast."
+notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK, Billion Context, and Antigravity-only plugins."
 
 [magpie]
 # Baseline behavior flags applied to Magpie's Library subsystem.

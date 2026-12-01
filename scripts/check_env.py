@@ -2,6 +2,7 @@
 """Check repository integrity, CLI availability, and local harness setup."""
 
 import argparse
+import json
 import shutil
 import stat
 import sys
@@ -18,6 +19,11 @@ from _toml_sync import (
     print_status,
     read_config,
 )
+from sync_antigravity_plugins import (
+    default_targets as antigravity_plugin_targets,
+    managed_plugins,
+    plan_antigravity_plugins_sync,
+)
 from sync_codex_config import SOURCE as CODEX_SOURCE, default_target as codex_target
 from sync_rtk_config import SOURCE as RTK_SOURCE, default_target as rtk_target
 from sync_t3_config import default_target as t3_target, plan_t3_sync
@@ -29,6 +35,9 @@ REQUIRED_FILES = (
     "rules/AGENTS.md", "docs/architecture.md", "docs/deployment.md", "scripts/sync_magpie.py",
     "bin/bili-codex.cmd", "bin/bili-codex", "bin/bili-agy.cmd", "bin/bili-agy",
     "bin/t3/agy.cmd", "bin/t3/agy", "scripts/sync_t3_config.py",
+    "configs/antigravity/plugins/codex-delegation/plugin.json",
+    "configs/antigravity/plugins/codex-delegation/rules/AGENTS.md",
+    "scripts/sync_antigravity_plugins.py",
 )
 COMMANDS = ("git", "uv", "node", "npx", "agy", "codex", "magpie", "rtk", "bili", "t3")
 AGENT_ASSETS = (
@@ -120,6 +129,27 @@ def is_http_url(url):
         return False
 
 
+def check_plugin_manifests():
+    try:
+        plugins = managed_plugins()
+    except OSError as error:
+        return report("FAIL", f"Cannot discover repository Antigravity plugins: {error}")
+    ready = True
+    for plugin in plugins:
+        manifest = plugin / "plugin.json"
+        label = manifest.relative_to(REPO_ROOT).as_posix()
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            name = data.get("name") if isinstance(data, dict) else None
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("expected a JSON object with a non-empty string name")
+        except (OSError, ValueError) as error:
+            ready &= report("FAIL", f"Invalid plugin manifest {label}: {error}")
+        else:
+            report("OK", f"Plugin manifest parsed: {label}")
+    return ready
+
+
 def check_repository():
     print("Repository integrity")
     ready = True
@@ -128,6 +158,7 @@ def check_repository():
             REPO_ROOT / relative_path, label=relative_path, is_expected=stat.S_ISREG,
             failure="FAIL",
         )
+    ready &= check_plugin_manifests()
     configs = {}
     for path in CONFIGS:
         relative_path = path.relative_to(REPO_ROOT).as_posix()
@@ -179,6 +210,26 @@ def check_t3_config(path):
     return report_config_sync("T3 Code", path, changes)
 
 
+def check_antigravity_plugins():
+    ready = True
+    try:
+        targets = antigravity_plugin_targets()
+    except (OSError, RuntimeError) as error:
+        ready &= report("WARN", f"Cannot discover Antigravity plugin targets: {error}")
+        targets = antigravity_plugin_targets(include_t3=False)
+    for index, path in enumerate(targets):
+        label = "Antigravity plugins"
+        if index:
+            label += f" (T3 {path.parent.parent.name[:8]})"
+        try:
+            changes = plan_antigravity_plugins_sync(path)
+        except (OSError, ValueError) as error:
+            ready &= report("WARN", f"Cannot check {label} at {path}: {error}")
+        else:
+            ready &= report_config_sync(label, path, changes)
+    return ready
+
+
 def report_config_sync(name, path, changes):
     if not changes:
         return report("OK", f"{name} config in sync: {path}")
@@ -198,6 +249,7 @@ def check_host(configs):
     ready = check_host_config("Codex", codex_target(), configs.get(CODEX_SOURCE))
     ready &= check_host_config("RTK", rtk_target(), configs.get(RTK_SOURCE))
     ready &= check_t3_config(t3_target())
+    ready &= check_antigravity_plugins()
     magpie_paths = [home / ".config" / "magpie", app_config_dir("magpie")]
     magpie_paths = list(dict.fromkeys(magpie_paths))
     ready &= check_paths(

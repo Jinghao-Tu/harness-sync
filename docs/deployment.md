@@ -35,7 +35,7 @@ chmod +x bin/bili-codex bin/bili-agy bin/t3/agy
 
 Magpie 专职管理通用能力（`AGENTS.md`、Skills、MCP Servers、Hooks/Plugins）并写入 `antigravity`、`agy` 与 `codex`。其 Library 配置目录默认位于 `~/.config/magpie/`（包含 `library.json` 与 `library/`）。
 
-> **职责约束**：不在 Magpie 中启用 `magpie library rtk` 或将其网关用于 Billion Context，也不经由 Magpie 管理 `agy-fast`；上下文压缩插件在第 4 节独立安装，Antigravity 本地工具插件在第 6 节独立安装。
+> **职责约束**：不在 Magpie 中启用 `magpie library rtk` 或将其网关用于 Billion Context，也不经由 Magpie 管理 `agy-fast` 与 `configs/antigravity/plugins/`；上下文压缩插件在第 4 节独立安装，Antigravity 专属插件在第 6 节独立安装与同步。
 
 ### 2.1 方式一：通过 Magpie 原生加密同步恢复全量状态（推荐老用户换机）
 
@@ -179,11 +179,22 @@ npx --yes agy-fast@0.3.3 doctor
 
 更新时把安装命令中的版本换成已选定的发布版，再跑自检。回退时用相同方式安装之前的版本。需要卸载时运行 `npx --yes agy-fast@0.3.3 uninstall`，安装器会移除全局插件和它在已有 T3 profile 中的副本或链接。若更新或卸载时在 Windows 上遇到文件占用（`EBUSY` / `EPERM`），先关闭正在运行的 Antigravity 或 T3 会话再重试。
 
+### 同步仓库内置 Antigravity 专属插件（codex-delegation）
+
+[configs/antigravity/plugins/codex-delegation/](../configs/antigravity/plugins/codex-delegation/) 仅用于 Antigravity 侧（不污染 Codex），在 `agy-fast` 之后加载以显式固化主/执委派边界，防止多文件 `apply_edits` 或原生子代理绕过 `codex-worker`。先预览差异再同步到 `~/.gemini/config/plugins` 及所有已发现的 T3 Code 隔离 Antigravity profile（新增 T3 profile 后重新执行即可；若只需同步全局目录可追加 `--no-t3`）：
+
+```bash
+uv run scripts/sync_antigravity_plugins.py --dry-run
+uv run scripts/sync_antigravity_plugins.py
+```
+
+同步完成后运行 `agy plugin list` 确认 `codex-delegation (enabled, 1.0.0)` 列出 `1 rule`。
+
 ## 7. 环境验收清单
 
 ### 7.1 自动检查
 
-运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、包装脚本、CLI 可用性与本机配置、RTK Hook 及 `agy-fast` 插件状态：
+运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、包装脚本、CLI 可用性与本机配置、RTK Hook、Antigravity 专属插件及 `agy-fast` 插件状态：
 
 ```bash
 uv run scripts/check_env.py
@@ -201,5 +212,5 @@ uv run scripts/check_env.py --strict
 2. **RTK 全链路**：分别在 Codex 与 Antigravity 中运行一次只读命令（如 `git status`），再执行 `rtk gain` 确认拦截计数增长。
 3. **Billion Context 包装脚本**：在终端运行 `bin/bili-codex --version` 与 `bin/bili-agy --version`（Windows 对应 `.cmd`），确认标准输出仅返回干净版本号且无代理报错；随后在 T3 Code 分别新建 Antigravity 与 Codex 线程验证正常收发消息。
 4. **主 → 执行编排链路**：确认 Antigravity 侧可见 `codex-worker`；在 Antigravity App 中触发一次只读 `codex exec -s read-only` 任务，在 T3 Code（Antigravity 线程）中通过宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）触发一次只读 Codex 子线程，确认 GPT 执行 Agent 返回结果且未拉起嵌套子代理。
-5. **同步幂等性**：重复运行 `uv run scripts/sync_codex_config.py` 与 `uv run scripts/sync_rtk_config.py`，均应输出 `Already in sync`。
+5. **同步幂等性**：重复运行 `uv run scripts/sync_codex_config.py`、`uv run scripts/sync_rtk_config.py` 与 `uv run scripts/sync_antigravity_plugins.py`，均应输出 `Already in sync`。
 6. **agy-fast 实调用**：在测试目录准备一个含已知函数名的源文件。分别在 App、交互式 `agy` 和 T3 Antigravity 新会话中要求只用 `quick_outline` 列出该文件的函数名。按宿主提示批准本次只读调用；核对工具事件和实际返回的函数名。非交互模式可能因无法确认权限而拒绝调用。

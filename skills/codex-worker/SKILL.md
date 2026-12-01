@@ -1,19 +1,38 @@
 ---
 name: codex-worker
 description: >-
-  Delegate bounded coding, codebase research, and code review tasks to
-  Codex/GPT (`gpt-6.2-sol` or `gpt-6.2-astra`) using the host's native
-  cross-model delegation tool (such as T3 Code's `delegate_work` or
-  `delegate_task`) when available, or Codex CLI (`codex exec`) in hosts without
-  native cross-model delegation. Use when the primary agent acts as orchestrator
-  and offloads implementation, multi-file edits, debugging, or independent
-  verification to Codex/GPT.
+  REQUIRED for non-Codex primary agents (Antigravity / agy) before editing >1
+  code file, making non-trivial logic changes, refactoring, writing or fixing
+  tests, debugging non-trivial issues, running broad multi-file codebase
+  research, or performing independent code review. Delegates bounded execution
+  tasks to Codex/GPT (`gpt-6.2-sol` or `gpt-6.2-astra`) via the host's native
+  cross-model delegation tool (`delegate_work` / `delegate_task` in T3 Code) or
+  Codex CLI (`codex exec` in Antigravity App / standalone `agy`). Do not
+  substitute direct multi-file edits or native same-model subagents when Codex
+  delegation applies.
 ---
 
 # Codex Worker
 
 Delegate self-contained execution tasks to Codex/GPT while the primary agent
 handles user interaction, architectural decisions, and final verification.
+
+## When to Delegate
+
+Read and apply this skill before starting work that crosses any of these
+boundaries:
+
+- **Delegate to Codex/GPT**: edits touching `>1` source/code file, non-trivial
+  logic or behavior changes in a single source file, multi-file refactoring,
+  writing or fixing tests, debugging issues without an immediately obvious root
+  cause, broad multi-file codebase investigation, or independent code review.
+- **Keep in the primary agent**: discussion, planning and architectural
+  decisions, prompt authoring, pure documentation/Markdown/config tweaks,
+  trivial single-spot edits, and post-delegation `git status` / `git diff` /
+  verification checks.
+- **No silent bypass**: do not substitute direct editing tools (including batch
+  tools like `apply_edits`) or native same-model subagents (`invoke_subagent`)
+  for coding, debugging, research, or review tasks that belong to Codex/GPT.
 
 ## Transport Selection
 

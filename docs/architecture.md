@@ -97,7 +97,7 @@ flowchart TD
 - **执行 Agent（Codex CLI / Runtime，GPT 订阅）**：负责具体实现、多文件重构、测试执行、调试与独立代码审查。在 [configs/codex/config.toml](../configs/codex/config.toml) 中关闭嵌套子代理（`agents.enabled = false`、`features.multi_agent_v2 = false`），保持执行链路扁平可控。
 - **跨层编排桥**：主 Agent 遵循 [skills/codex-worker/SKILL.md](../skills/codex-worker/SKILL.md) 统一委派规范与自包含 Prompt 结构。在 T3 Code 中优先调用宿主原生跨模型委派工具（如 `delegate_work` / `delegate_task`）直连 Codex 子线程并自动复用 `bili-codex`；在 Antigravity App 与独立 `agy` CLI 中回退至非交互 `codex exec`，显式指定 `--sandbox` 权限级别并通过 stdin 传参、`-o` 输出摘要文件以隔离上下文；并行写入任务按是否依赖未提交改动选择共享工作区不相交文件边界或独立 worktree。
 
-**Antigravity 工具扩展。** App、原生 CLI 和 T3 的 Antigravity provider 共用完整的 agy-fast 插件（由上游安装器独立管理，不经 Magpie 分发）。它在本地批量操作工作区，减少主 Agent 在检索、轻量编辑与验收时的往返次数，但不改变「实质代码实现与多文件重构默认委派 Codex」的分工边界。其 `run_checks` 与 `apply_edits(verify)` 在插件内部直接执行并自带精简与溢写机制，不经过 RTK；RTK 仍负责 Antigravity 原生 `run_command` 的输出去噪，Billion Context 在已接入的入口折叠会话历史，模型请求继续沿各入口原有路径发送。部署步骤见[新机部署指南](deployment.md#agy-fast)。
+**Antigravity 工具扩展与路由插件。** App、原生 CLI 和 T3 的 Antigravity provider 共用完整的 `agy-fast` 插件（由上游安装器独立管理）以及本仓库维护的 Antigravity 专属规则插件 [codex-delegation](../configs/antigravity/plugins/codex-delegation/)（由 `scripts/sync_antigravity_plugins.py` 独立同步至 `~/.gemini/config/plugins` 与已有 T3 隔离 profile，均不经 Magpie、不进入 Codex）。`agy-fast` 在本地批量操作工作区，减少主 Agent 在检索、轻量编辑与验收时的往返次数；`codex-delegation` 则在 Antigravity 侧显式固化主/执委派边界，避免 `agy-fast` 的多文件 `apply_edits` 路由表或原生 `invoke_subagent` / `superpowers` 替代本应交由 Codex 执行的实质代码工作。`agy-fast` 的 `run_checks` 与 `apply_edits(verify)` 在插件内部直接执行并自带精简与溢写机制，不经过 RTK；RTK 仍负责 Antigravity 原生 `run_command` 的输出去噪，Billion Context 在已接入的入口折叠会话历史，模型请求继续沿各入口原有路径发送。部署步骤见[新机部署指南](deployment.md#agy-fast)。
 
 ### L3 · 独立上下文压缩插件层（脱离 Magpie 单独管理）
 
@@ -121,11 +121,11 @@ RTK 与 Billion Context 分别把守不同方向的数据流，脱离 Magpie 独
 
 - **`harness-sync`（明文 Git 单一事实源）**：版本化存储架构文档、部署指南、全局规则源码（[rules/AGENTS.md](../rules/AGENTS.md)）、自研技能源码（[skills/](../skills/)）、外部技能链接清单（[skills/list.md](../skills/list.md)）、Magpie 通用能力声明清单（[configs/magpie/manifest.toml](../configs/magpie/manifest.toml)）、宿主配置模板（[configs/codex/config.toml](../configs/codex/config.toml)、[configs/rtk/config.toml](../configs/rtk/config.toml)）、跨平台启动包装（[bin/](../bin/)）与同步验收脚本（[scripts/](../scripts/)）。
 - **Magpie（通用 Agent 能力中枢）**：负责统一接收与分发通用能力——全局指令（`instructions`）、本地与 GitHub 外部技能（`skill`，原生追踪更新，无需 Git submodule）、MCP Servers（含 `mcp router`）与 Hooks/Plugins，经 `magpie library sync` 写入 `antigravity`、`agy` 与 `codex`。跨机全量状态与密钥同步可叠加使用 `magpie github`（私有加密库）或 `magpie backup/restore`。
-- **独立宿主配置同步**：承接 Magpie 覆盖不到的宿主细项设置（Codex Desktop 外观、禁用嵌套子代理与 goal 模式；RTK 过滤排除规则），通过幂等增量合并脚本同步，保留每台机器独有的本地项。
+- **独立宿主配置同步**：承接 Magpie 覆盖不到的宿主细项设置（Codex Desktop 外观、禁用嵌套子代理与 goal 模式；RTK 过滤排除规则；Antigravity 专属插件 [configs/antigravity/plugins/](../configs/antigravity/plugins/)），通过幂等增量同步脚本落地，保留每台机器独有的本地项。
 
 ## 核心架构边界与约束
 
-1. **Magpie 职责边界**：Magpie 仅管理通用 Agent 能力（Rules、Skills、MCP、Hooks/Plugins）与跨机同步，不通过 Magpie 启用或代理 RTK、Billion Context 与 Antigravity 专属的 `agy-fast` 插件。
+1. **Magpie 职责边界**：Magpie 仅管理通用 Agent 能力（Rules、Skills、MCP、Hooks/Plugins）与跨机同步，不通过 Magpie 启用或代理 RTK、Billion Context、上游 `agy-fast` 以及本仓库维护的 Antigravity 专属插件（`configs/antigravity/plugins/`）。
 2. **外部技能去 submodule 化**：上游外部技能仅在 [skills/list.md](../skills/list.md) 与 [configs/magpie/manifest.toml](../configs/magpie/manifest.toml) 中记录 GitHub URL，由 Magpie 直接导入并开启 `skill auto-update` 追踪上游变更。
 3. **资产角色定向分发**：全局规则 [rules/AGENTS.md](../rules/AGENTS.md) 在 Magpie 中同步绑定 `antigravity`、`agy` 与 `codex`；Skills 与 MCP 按角色定向绑定：`codex-worker`、`qmd`、`zhihu` 仅分发给主 Agent（`antigravity`、`agy`，禁止在 `codex` 侧启用 `codex-worker`），`git-commit` 面向执行 Agent（`codex`），其余通用技能分发给三者。
 4. **密钥与本机状态隔离**：本仓库仅保存可公开评审的声明式配置与源码；API Key、OAuth 凭据、本机绝对路径与运行时日志一律留在本机或交由 Magpie 加密同步保管。
