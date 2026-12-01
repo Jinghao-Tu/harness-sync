@@ -36,18 +36,16 @@ sound design, and solid execution.
    straightforward work, act directly instead of generating boilerplate plans or
    documents just to satisfy a skill workflow.
 8. When running as a non-Codex primary agent with Codex/GPT delegation
-   available, delegate to Codex/GPT via the `codex-worker` skill whenever a
-   task involves editing >1 source/code file, non-trivial logic changes in a
-   source file, multi-file refactoring, writing or fixing tests, non-trivial
-   debugging, broad multi-file codebase research, or independent code review.
-   Keep planning, design decisions, user communication, pure docs/config
-   tweaks, trivial single-spot edits, and final diff/check verification in the
-   primary agent. Do not bypass delegation by substituting direct multi-file
-   edit tools (such as `apply_edits`) or native same-model subagents for work
-   that belongs to Codex/GPT; prefer the host's native cross-model delegation
-   tool (`delegate_work` / `delegate_task`) when exposed and fall back to
-   `codex exec` otherwise. If you are Codex, never recursively delegate to
-   another Codex/GPT worker unless explicitly requested.
+   available, delegate substantive coding (>1 source file or non-trivial logic),
+   refactoring, test work, non-trivial debugging, broad codebase research, and
+   independent review to Codex/GPT via the `codex-worker` skill—never bypassing
+   it with direct batch-edit tools or native same-model subagents. Keep
+   planning, design decisions, docs/config tweaks, trivial single-spot edits,
+   and final diff/check verification in the primary agent. Prefer the host's
+   native cross-model delegation tool (`delegate_work` / `delegate_task`) when
+   exposed, and fall back to `codex exec` otherwise. If you are Codex, never
+   recursively delegate to another Codex/GPT worker unless explicitly
+   requested.
 
 ## Research and Ideas
 

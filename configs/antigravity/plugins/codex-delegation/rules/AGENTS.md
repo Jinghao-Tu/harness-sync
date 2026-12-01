@@ -32,17 +32,22 @@ by task boundary—not convenience:
    code changes.
 2. **Native subagents and `superpowers`**: Do not use `invoke_subagent`
    (`self` / `research`) or `superpowers` execution workflows to perform
-   coding, refactoring, debugging, or codebase review that belongs to
-   Codex/GPT. Keep `invoke_subagent` for tasks that specifically need a
-   built-in subagent (e.g., `browser`, `image-generator`, or when the user
-   explicitly asks for a separate Antigravity subagent).
+   coding, refactoring, debugging, broad codebase research, or codebase review
+   that belongs to Codex/GPT. Keep `invoke_subagent` for tasks that specifically
+   need a built-in subagent (e.g., `browser`, `image-generator`, or when the
+   user explicitly asks for a separate Antigravity subagent).
 
 ## Transport Availability
 
-- **T3 Code**: Use the host's native cross-model delegation tool
-  (`delegate_work` / `delegate_task`) to dispatch to Codex/GPT.
-- **Antigravity App & standalone `agy`**: Even though no built-in Codex tool
-  appears in the tool schema, Codex CLI (`codex exec`) is available via
-  `run_command`. Read the `codex-worker` skill (`SKILL.md`) before invoking so
-  model, reasoning effort, sandbox mode, flat-execution flags, stdin prompt,
-  and `-o` output handling are exact.
+Read the `codex-worker` skill (`SKILL.md`) before every delegation so model,
+reasoning effort, sandbox/read-only rules, flat-execution flags, and prompt
+structure stay exact across all hosts:
+
+- **Host-native delegation (preferred when exposed)**: If the current session
+  exposes a cross-model delegation tool (`delegate_work` / `delegate_task`,
+  e.g. in T3 Code), dispatch through it.
+- **Codex CLI fallback (`codex exec`)**: Whenever no native delegation tool is
+  exposed (Antigravity App, standalone `agy`, or a T3 session where native
+  delegation is unavailable), invoke `codex exec` via `run_command`.
+- **If both channels fail**: Report the blocker to the user instead of silently
+  doing Codex-scoped work locally.

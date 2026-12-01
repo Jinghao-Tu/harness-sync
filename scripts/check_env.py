@@ -210,13 +210,13 @@ def check_t3_config(path):
     return report_config_sync("T3 Code", path, changes)
 
 
-def check_antigravity_plugins():
+def check_antigravity_plugins(home):
     ready = True
     try:
-        targets = antigravity_plugin_targets()
-    except (OSError, RuntimeError) as error:
+        targets = antigravity_plugin_targets(home=home)
+    except OSError as error:
         ready &= report("WARN", f"Cannot discover Antigravity plugin targets: {error}")
-        targets = antigravity_plugin_targets(include_t3=False)
+        targets = [home / ".gemini" / "config" / "plugins"]
     for index, path in enumerate(targets):
         label = "Antigravity plugins"
         if index:
@@ -227,6 +227,19 @@ def check_antigravity_plugins():
             ready &= report("WARN", f"Cannot check {label} at {path}: {error}")
         else:
             ready &= report_config_sync(label, path, changes)
+        config_path = path.parent / "config.json"
+        try:
+            if not config_path.exists():
+                continue
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            plugins = config.get("plugins") if isinstance(config, dict) else None
+            if isinstance(plugins, dict):
+                for plugin in managed_plugins():
+                    settings = plugins.get(plugin.name)
+                    if isinstance(settings, dict) and settings.get("enabled") is False:
+                        ready &= report("WARN", f"{label} disabled in {config_path}: {plugin.name}")
+        except (OSError, ValueError) as error:
+            ready &= report("WARN", f"Cannot check {label} enablement in {config_path}: {error}")
     return ready
 
 
@@ -249,7 +262,7 @@ def check_host(configs):
     ready = check_host_config("Codex", codex_target(), configs.get(CODEX_SOURCE))
     ready &= check_host_config("RTK", rtk_target(), configs.get(RTK_SOURCE))
     ready &= check_t3_config(t3_target())
-    ready &= check_antigravity_plugins()
+    ready &= check_antigravity_plugins(home)
     magpie_paths = [home / ".config" / "magpie", app_config_dir("magpie")]
     magpie_paths = list(dict.fromkeys(magpie_paths))
     ready &= check_paths(

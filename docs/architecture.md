@@ -6,7 +6,7 @@
 
 1. **双订阅职责分离**：使用 Gemini 订阅承担上层规划、架构讨论、文档撰写、提示词编制与验收；使用 GPT 订阅承担下层代码实现、重构、调试、测试与代码审查。
 2. **多入口行为一致**：无论通过 Antigravity App、Codex Desktop 还是 T3 Code 发起任务，底层共享同一套 CLI Runtime、全局规则、角色技能与通用能力配置。
-3. **控制面职责单一**：Magpie 专职管理与分发**通用 Agent 能力**（Rules、Skills、MCP、Hooks/Plugins）并自动追踪外部 GitHub 技能更新；RTK、Billion Context 与 Antigravity 专属的 `agy-fast` 插件均独立安装与接入，避免与 Magpie 耦合。
+3. **控制面职责单一**：Magpie 专职管理与分发**通用 Agent 能力**（Rules、Skills、MCP、Hooks/Plugins）并自动追踪外部 GitHub 技能更新；RTK、Billion Context 与 Antigravity 专属插件（`agy-fast`、`codex-delegation`）均独立安装或同步，避免与 Magpie 耦合。
 4. **稳定可复现的压缩分流**：RTK 全局透明覆盖全部 5 个入口；Billion Context 仅挂载在按会话隔离代理的 **T3 Code + CLI** 路径，两个原生桌面端保持直连，无需维护常驻代理守护进程。
 
 ## 分层架构图

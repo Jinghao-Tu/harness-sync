@@ -181,7 +181,7 @@ npx --yes agy-fast@0.3.3 doctor
 
 ### 同步仓库内置 Antigravity 专属插件（codex-delegation）
 
-[configs/antigravity/plugins/codex-delegation/](../configs/antigravity/plugins/codex-delegation/) 仅用于 Antigravity 侧（不污染 Codex），在 `agy-fast` 之后加载以显式固化主/执委派边界，防止多文件 `apply_edits` 或原生子代理绕过 `codex-worker`。先预览差异再同步到 `~/.gemini/config/plugins` 及所有已发现的 T3 Code 隔离 Antigravity profile（新增 T3 profile 后重新执行即可；若只需同步全局目录可追加 `--no-t3`）：
+[configs/antigravity/plugins/codex-delegation/](../configs/antigravity/plugins/codex-delegation/) 仅用于 Antigravity 侧（不污染 Codex），显式声明主/执委派边界及对 `agy-fast` 多文件 `apply_edits` 与原生子代理的优先级，防止绕过 `codex-worker`。先预览差异再增量同步到 `~/.gemini/config/plugins` 及所有已发现的 T3 Code 隔离 Antigravity profile（保留目录内本地独有文件；新增 T3 profile 后重新执行即可；若只需同步全局目录可追加 `--no-t3`）：
 
 ```bash
 uv run scripts/sync_antigravity_plugins.py --dry-run

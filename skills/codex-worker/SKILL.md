@@ -17,23 +17,6 @@ description: >-
 Delegate self-contained execution tasks to Codex/GPT while the primary agent
 handles user interaction, architectural decisions, and final verification.
 
-## When to Delegate
-
-Read and apply this skill before starting work that crosses any of these
-boundaries:
-
-- **Delegate to Codex/GPT**: edits touching `>1` source/code file, non-trivial
-  logic or behavior changes in a single source file, multi-file refactoring,
-  writing or fixing tests, debugging issues without an immediately obvious root
-  cause, broad multi-file codebase investigation, or independent code review.
-- **Keep in the primary agent**: discussion, planning and architectural
-  decisions, prompt authoring, pure documentation/Markdown/config tweaks,
-  trivial single-spot edits, and post-delegation `git status` / `git diff` /
-  verification checks.
-- **No silent bypass**: do not substitute direct editing tools (including batch
-  tools like `apply_edits`) or native same-model subagents (`invoke_subagent`)
-  for coding, debugging, research, or review tasks that belong to Codex/GPT.
-
 ## Transport Selection
 
 Choose the delegation channel based on what the current host exposes:

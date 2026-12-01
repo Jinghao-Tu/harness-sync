@@ -82,7 +82,7 @@ env_vars = [
 ]
 notes = "Zhihu search MCP server; provide credentials and limits via local env vars or Magpie encrypted sync."
 
-# Add shared hook/plugin declarations below as needed (excluding RTK, Billion Context, and agy-fast):
+# Add shared hook/plugin declarations below as needed (excluding RTK, Billion Context, and Antigravity-only plugins):
 #
 # [[hooks]]
 # id = "example-hook"
