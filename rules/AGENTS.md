@@ -24,7 +24,8 @@ sound design, and solid execution.
    (external input, I/O, or public contracts); trust internal invariants and
    callers. Do not add redundant guards, speculative edge-case branches,
    compatibility or fallback shims, silent catch-alls, or unrequested gating
-   logic.
+   logic. Before finishing, review the diff and prune any guard, branch, or
+   file change not strictly required by the root cause or requested scope.
 5. Fix root causes based on evidence. When an approach fails repeatedly without
    new information, step back, question your premises, and test a concrete
    hypothesis instead of stacking patches.
