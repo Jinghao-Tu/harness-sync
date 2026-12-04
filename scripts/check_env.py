@@ -18,26 +18,17 @@ from _toml_sync import (
     print_status,
     read_config,
 )
-from sync_codex_config import SOURCE as CODEX_SOURCE, default_target as codex_target
 from sync_rtk_config import SOURCE as RTK_SOURCE, default_target as rtk_target
-from sync_t3_config import default_target as t3_target, plan_t3_sync
 
 
 MANIFEST = REPO_ROOT / "configs" / "magpie" / "manifest.toml"
-CONFIGS = (CODEX_SOURCE, RTK_SOURCE, MANIFEST)
+CONFIGS = (RTK_SOURCE, MANIFEST)
 REQUIRED_FILES = (
     "rules/AGENTS.md", "docs/architecture.md", "docs/deployment.md", "scripts/sync_magpie.py",
-    "bin/bili-codex.cmd", "bin/bili-codex", "bin/bili-agy.cmd", "bin/bili-agy",
-    "bin/t3/agy.cmd", "bin/t3/agy", "scripts/sync_t3_config.py",
 )
-COMMANDS = ("git", "uv", "node", "npx", "agy", "codex", "magpie", "rtk", "bili", "t3")
+COMMANDS = ("git", "uv", "node", "npx", "agy", "magpie", "rtk")
 AGENT_ASSETS = (
-    ".codex/AGENTS.md",
     ".gemini/config/GEMINI.md",
-    ".gemini/config/skills/codex-worker/SKILL.md",
-    ".codex/skills/git-commit/SKILL.md",
-    ".codex/hooks.json",
-    ".codex/RTK.md",
     ".gemini/config/plugins/rtk/plugin.json",
     ".gemini/config/plugins/rtk/hooks.json",
     ".gemini/config/plugins/agy-fast/plugin.json",
@@ -169,16 +160,6 @@ def check_host_config(name, path, source):
     return report_config_sync(name, path, changes)
 
 
-def check_t3_config(path):
-    try:
-        _, changes = plan_t3_sync(path)
-    except FileNotFoundError:
-        return report("WARN", f"T3 Code config missing: {path}")
-    except (OSError, RuntimeError, ValueError) as error:
-        return report("WARN", f"Cannot read T3 Code config {path}: {error}")
-    return report_config_sync("T3 Code", path, changes)
-
-
 def report_config_sync(name, path, changes):
     if not changes:
         return report("OK", f"{name} config in sync: {path}")
@@ -195,9 +176,7 @@ def check_host(configs):
     except RuntimeError as error:
         return report("WARN", f"Cannot determine home directory: {error}")
 
-    ready = check_host_config("Codex", codex_target(), configs.get(CODEX_SOURCE))
-    ready &= check_host_config("RTK", rtk_target(), configs.get(RTK_SOURCE))
-    ready &= check_t3_config(t3_target())
+    ready = check_host_config("RTK", rtk_target(), configs.get(RTK_SOURCE))
     magpie_paths = [home / ".config" / "magpie", app_config_dir("magpie")]
     magpie_paths = list(dict.fromkeys(magpie_paths))
     ready &= check_paths(

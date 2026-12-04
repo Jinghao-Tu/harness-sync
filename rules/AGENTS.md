@@ -35,15 +35,6 @@ sound design, and solid execution.
 7. Keep process proportional to the task and skip ceremonial artifacts; for
    straightforward work, act directly instead of generating boilerplate plans or
    documents just to satisfy a skill workflow.
-8. When running as a non-Codex primary agent with Codex/GPT delegation
-   available, default to delegating substantive coding, multi-file refactoring,
-   complex debugging, heavy codebase research, and independent review to
-   Codex/GPT, while keeping planning, decisions, light edits, and direct diff
-   verification in the primary agent. Follow the `codex-worker` skill across
-   both paths—preferring the host's native cross-model delegation tool (e.g.,
-   `delegate_work` / `delegate_task`) and falling back to `codex exec`. If you
-   are Codex, never recursively delegate to another Codex/GPT worker unless
-   explicitly requested.
 
 ## Research and Ideas
 

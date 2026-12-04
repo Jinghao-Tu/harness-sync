@@ -1,13 +1,13 @@
 # Declarative Magpie Library manifest for general agent capabilities ONLY.
 # Scope: Instructions (AGENTS.md), Skills (local + GitHub URLs), MCP servers, and Hooks/Plugins.
-# Explicitly excluded: RTK, Billion Context, and agy-fast (installed and wired independently).
+# Explicitly excluded: RTK and agy-fast (installed and wired independently).
 # Keep secrets/tokens out of Git; store them in local env vars or Magpie encrypted sync (`magpie github`).
 
 schema_version = 1
 
 [meta]
 role = "magpie-general-capabilities"
-notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK, Billion Context, and agy-fast."
+notes = "Single readable source of truth for Magpie-managed Rules, Skills, MCP, and Hooks. Excludes RTK and agy-fast."
 
 [magpie]
 # Baseline behavior flags applied to Magpie's Library subsystem.
@@ -17,30 +17,14 @@ mcp_router = true
 [[rules]]
 id = "global-agents"
 source = "rules/AGENTS.md"
-targets = ["antigravity", "agy", "codex"]
-notes = "Shared global instructions pushed via `magpie library instructions set rules/AGENTS.md` to antigravity, agy, and codex."
-
-[[skills]]
-id = "codex-worker"
-kind = "local"
-source = "skills/codex-worker"
 targets = ["antigravity", "agy"]
-scope = "global"
-notes = "Primary-agent-only Codex/GPT delegation skill (prefers host-native cross-model delegation tools such as T3 Code's delegate_work/delegate_task; falls back to Codex CLI `codex exec`). Never enable on Codex."
-
-[[skills]]
-id = "git-commit"
-kind = "local"
-source = "skills/git-commit"
-targets = ["codex"]
-scope = "global"
-notes = "Atomic Conventional Commits workflow for the execution agent."
+notes = "Shared global instructions pushed via `magpie library instructions set rules/AGENTS.md` to antigravity and agy."
 
 [[skills]]
 id = "superpowers"
 kind = "github"
 url = "https://github.com/obra/superpowers"
-targets = ["antigravity", "agy", "codex"]
+targets = ["antigravity", "agy"]
 scope = "global"
 notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream updates automatically."
 
@@ -48,7 +32,7 @@ notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream upda
 id = "supervisor"
 kind = "github"
 url = "https://github.com/HKUSTDial/Supervisor-Skills"
-targets = ["antigravity", "agy", "codex"]
+targets = ["antigravity", "agy"]
 scope = "global-or-project"
 notes = "Imported directly in Magpie via GitHub URL; enable globally or per project as needed."
 
@@ -56,7 +40,7 @@ notes = "Imported directly in Magpie via GitHub URL; enable globally or per proj
 id = "zhihu-fetcher"
 kind = "github"
 url = "https://github.com/handsomestWei/zhihu-fetch-skill"
-targets = ["antigravity", "agy", "codex"]
+targets = ["antigravity", "agy"]
 scope = "global"
 notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream updates automatically."
 
@@ -82,10 +66,10 @@ env_vars = [
 ]
 notes = "Zhihu search MCP server; provide credentials and limits via local env vars or Magpie encrypted sync."
 
-# Add shared hook/plugin declarations below as needed (excluding RTK, Billion Context, and agy-fast):
+# Add shared hook/plugin declarations below as needed (excluding RTK and agy-fast):
 #
 # [[hooks]]
 # id = "example-hook"
 # event = "PreToolUse"
-# targets = ["antigravity", "agy", "codex"]
+# targets = ["antigravity", "agy"]
 # notes = "Describe hook purpose and required local binary."
