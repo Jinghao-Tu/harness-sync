@@ -27,3 +27,7 @@
 6. [awesome-gpt-image-2](https://github.com/freestylefly/awesome-gpt-image-2)
 
    - 按需作为项目 skill 安装。
+
+7. [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills)
+
+   - 科研与数据分析技能合集，按需作为项目 skill 安装。
