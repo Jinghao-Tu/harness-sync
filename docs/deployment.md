@@ -117,9 +117,17 @@ npx --yes agy-fast@0.3.3 doctor
 
 更新时把安装命令中的版本换成已选定的发布版，再跑自检；回退时用相同方式安装之前的版本。需要卸载时运行 `npx --yes agy-fast@0.3.3 uninstall`。若更新或卸载时在 Windows 上遇到文件占用（`EBUSY` / `EPERM`），先关闭正在运行的 Antigravity 会话再重试。
 
-## 5. 环境验收清单
+## 5. Antigravity Marketplace 插件（账号云同步）
 
-### 5.1 自动检查
+通过 Antigravity Marketplace 安装的插件（如 Google Workspace 系列、GitHub 等）由 Antigravity 按登录账号自动云同步，**不经由 Magpie 或 `harness-sync` 管理**。
+
+- 新机登录同一 Antigravity 账号后，在 **Customizations / Plugins** 确认所需 Marketplace 插件已同步并启用。
+- OAuth 授权与可选 API Key 不会随明文配置同步，需在新机对应插件页面重新完成账号授权（如 Google Workspace、GitHub 登录态）。
+- 若个别插件未自动拉齐，直接在 Marketplace 搜索重装即可。
+
+## 6. 环境验收清单
+
+### 6.1 自动检查
 
 运行仓库内置只读验收脚本，检查仓库完整性、Manifest 声明、CLI 可用性与本机配置、RTK 插件及 `agy-fast` 插件状态：
 
@@ -133,7 +141,7 @@ uv run scripts/check_env.py
 uv run scripts/check_env.py --strict
 ```
 
-### 5.2 端到端冒烟验收
+### 6.2 端到端冒烟验收
 
 1. **Magpie 通用资产与额度监控**：执行 `magpie library`，确认 `rules/AGENTS.md` 与外部 GitHub 技能的目标 Agent 勾选正确；在 Magpie 面板确认 `antigravity-bridge` 插件已正常通过本机 `agy` 读取到 Antigravity 额度。
 2. **RTK 终端去噪**：在 Antigravity App 中运行一次只读命令（如 `git status`），再执行 `rtk gain` 确认拦截计数增长。
