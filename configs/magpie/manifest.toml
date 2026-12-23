@@ -36,14 +36,6 @@ targets = ["antigravity", "agy"]
 scope = "global-or-project"
 notes = "Imported directly in Magpie via GitHub URL; enable globally or per project as needed."
 
-[[skills]]
-id = "zhihu-fetcher"
-kind = "github"
-url = "https://github.com/handsomestWei/zhihu-fetch-skill"
-targets = ["antigravity", "agy"]
-scope = "global"
-notes = "Imported directly in Magpie via GitHub URL; Magpie tracks upstream updates automatically."
-
 # Sanitized MCP server declarations (keep credentials in local env vars or Magpie encrypted sync).
 
 [[mcp_servers]]
@@ -64,7 +56,7 @@ env_vars = [
     "ZHIHU_DAILY_CALL_LIMIT",
     "ZHIHU_MCP_TOOLS",
 ]
-notes = "Zhihu search MCP server; provide credentials and limits via local env vars or Magpie encrypted sync."
+notes = "Official Zhihu open-platform MCP server for search, public followees, and favlist metadata (not for personal like feeds or arbitrary full-text scraping); provide credentials and limits via local env vars or Magpie encrypted sync."
 
 # Add shared hook/plugin declarations below as needed (excluding RTK and agy-fast):
 #
