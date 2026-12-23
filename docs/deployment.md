@@ -58,7 +58,7 @@ Magpie 专职管理通用能力（`AGENTS.md`、Skills、MCP Servers、Hooks/Plu
    该脚本仅操作通用能力（`magpie library instructions set`、`instructions agents`、`skill auto-update`、`mcp router` 与 `magpie library sync`），不会触碰 RTK。
 
 2. **在 Magpie Library 中接入技能与 MCP**：对照 [configs/magpie/manifest.toml](../configs/magpie/manifest.toml) 与 [skills/list.md](../skills/list.md) 完成绑定：
-   - **外部技能（GitHub 链接导入）**：在 Magpie 的 Library 页面填入 GitHub 链接（如 `https://github.com/obra/superpowers`、`https://github.com/HKUSTDial/Supervisor-Skills`、`https://github.com/handsomestWei/zhihu-fetch-skill`），勾选 `antigravity` 与 `agy`，保持 `skill auto-update` 开启以自动追踪更新。
+   - **外部技能（GitHub 链接导入）**：对照 [configs/magpie/manifest.toml](../configs/magpie/manifest.toml) 在 Magpie 的 Library 页面填入全局技能的 GitHub 链接（如 `https://github.com/obra/superpowers`、`https://github.com/HKUSTDial/Supervisor-Skills`），勾选 `antigravity` 与 `agy`，保持 `skill auto-update` 开启以自动追踪更新；[skills/list.md](../skills/list.md) 中标注为按需项目的技能不全局分发，按具体仓库单独安装。
    - **MCP Servers 与 Hooks**：在 Magpie Library 中添加所需 MCP / Hooks，敏感密钥通过环境变量或 Magpie 加密同步保管。
 
 3. **安装 Antigravity 额度监控插件（`antigravity-bridge`）**：

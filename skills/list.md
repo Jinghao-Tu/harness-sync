@@ -12,8 +12,8 @@
 
 3. [zhihu-fetcher](https://github.com/handsomestWei/zhihu-fetch-skill)
 
-   - 外部技能源，在 Magpie 中通过 GitHub 链接导入并自动追踪更新。
-   - 经 Magpie 分发至 `antigravity` 与 `agy`。
+   - 按需作为项目 skill 安装（适用于大批量收藏夹回溯或无内置浏览器的 CLI 环境），不经 Magpie 全局分发给 `antigravity`。
+   - Antigravity 日常小批量读取与同步优先使用内置浏览器；站内搜索、公开关注名单与收藏夹元数据走 `zhihu` MCP。
 
 4. [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill)
 
