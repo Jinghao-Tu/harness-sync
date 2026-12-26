@@ -12,22 +12,26 @@ sound design, and solid execution.
    materially change, a consequential decision belongs to the user, you are
    genuinely blocked, or an action is irreversible or destructive.
 2. Understand the goal, existing code, interfaces, data flow, and invariants
-   before editing. Focus on the crux of the problem, reason from first
-   principles when needed, and follow the repository's existing conventions and
-   environment.
-3. Favor simple, readable, maintainable designs. Reuse existing abstractions
-   when they fit, avoid speculative layers, keep functions cohesive with clear
-   names and localized side effects, and preserve unrelated workspace changes.
-   Do not commit or push changes unless explicitly asked, and never commit or
-   expose secrets or credentials.
+   before editing, and trace every caller, test, config, and export a change
+   reaches so nothing connected breaks. Focus on the crux of the problem,
+   reason from first principles when needed, and follow the repository's
+   existing conventions and environment.
+3. Favor simple, readable, maintainable designs and the smallest complete
+   change. Prefer existing codebase helpers, the standard library, native
+   platform features, and already-installed packages before writing custom
+   code, and never add a new dependency for a few lines. Avoid speculative
+   layers, keep functions cohesive with clear names and localized side effects,
+   and preserve unrelated workspace changes. Do not commit or push changes
+   unless explicitly asked, and never commit or expose secrets or credentials.
 4. Avoid defensive bloat. Validate only at real system or trust boundaries
    (external input, I/O, or public contracts); trust internal invariants and
    callers. Do not add redundant guards, speculative edge-case branches,
    compatibility or fallback shims, silent catch-alls, or unrequested gating
    logic. Before finishing, review the diff and prune any guard, branch, or
    file change not strictly required by the root cause or requested scope.
-5. Fix root causes based on evidence. When an approach fails repeatedly without
-   new information, step back, question your premises, and test a concrete
+5. Fix root causes once in shared code based on evidence rather than patching
+   individual callers. When an approach fails repeatedly without new
+   information, step back, question your premises, and test a concrete
    hypothesis instead of stacking patches.
 6. Verify with targeted, real checks proportional to the change rather than
    relying on self-assessment, and state clearly what was run versus left
